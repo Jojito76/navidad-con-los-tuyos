@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navidad con los tuyos · Recuerdos con IA</title>
+<meta name="description" content="Da vida a tus fotos antiguas y crea tu foto navideña con tu mascota. Recreaciones con IA, hechas con cariño.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noche:#13211a; --noche2:#1c2f25; --papel:#f6efe2; --papel2:#ede3d0;
+    --tinta:#2a2420; --gris:#6f655b; --granate:#8c2a2a; --granate2:#a63a35;
+    --oro:#c9a45c; --borde:#d9cbb2; --radio:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"DM Sans",system-ui,sans-serif;color:var(--tinta);background:var(--noche);line-height:1.5;-webkit-font-smoothing:antialiased}
+  #nieve{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .envoltura{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 18px 40px}
+
+  header{color:var(--papel);text-align:center;padding:56px 8px 36px}
+  .sello{display:inline-block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--oro);border:1px solid rgba(201,164,92,.5);border-radius:99px;padding:5px 14px;margin-bottom:18px}
+  h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(38px,8vw,60px);line-height:1.02;margin:0 0 14px;letter-spacing:-.01em}
+  h1 em{font-style:italic;font-weight:400;color:var(--oro)}
+  header p{margin:0 auto;max-width:480px;color:#cfc6b4;font-size:17px}
+
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  .opcion{all:unset;cursor:pointer;background:rgba(246,239,226,.06);border:1px solid rgba(246,239,226,.14);border-radius:var(--radio);padding:16px;color:var(--papel);transition:.2s;display:flex;flex-direction:column;gap:4px}
+  .opcion:hover{background:rgba(246,239,226,.1)}
+  .opcion .ico{font-size:24px}
+  .opcion b{font-family:"Fraunces",serif;font-weight:600;font-size:18px;line-height:1.15}
+  .opcion small{color:#b9b09f;font-size:13px}
+  .opcion[aria-selected="true"]{background:var(--papel);color:var(--tinta);border-color:var(--papel)}
+  .opcion[aria-selected="true"] small{color:var(--gris)}
+  .opcion[disabled]{cursor:default;opacity:.5}
+  .pronto{align-self:flex-start;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:rgba(201,164,92,.2);color:var(--oro);padding:2px 8px;border-radius:99px;margin-top:4px}
+
+  .tarjeta{background:var(--papel);border-radius:24px;padding:26px 22px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+  .tarjeta h2{font-family:"Fraunces",serif;font-weight:600;font-size:26px;margin:0 0 6px}
+  .tarjeta .intro{color:var(--gris);margin:0 0 20px}
+  .panel[hidden]{display:none}
+
+  .fotos{display:grid;gap:12px}
+  .fotos.dos{grid-template-columns:1fr 1fr}
+  .zona{position:relative;border:2px dashed var(--borde);border-radius:16px;background:var(--papel2);aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer;overflow:hidden;transition:.2s}
+  .zona:hover,.zona.encima{border-color:var(--granate)}
+  .zona.una{aspect-ratio:auto;min-height:220px}
+  .zona input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .zona .ico{font-size:30px;margin-bottom:6px}
+  .zona b{font-size:15px}
+  .zona span{font-size:13px;color:var(--gris)}
+  .zona img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .zona.con-foto{border-style:solid;border-color:var(--oro)}
+  .zona.una.con-foto{min-height:320px}
+  .zona.una img{object-fit:contain;background:#e8dfcd}
+  .cambiar{position:absolute;bottom:8px;right:8px;background:rgba(19,33,26,.8);color:var(--papel);font-size:12px;padding:4px 10px;border-radius:99px;pointer-events:none}
+
+  .grupo{margin-top:20px}
+  .grupo>label.tit{display:block;font-weight:700;font-size:14px;margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{all:unset;cursor:pointer;border:1px solid var(--borde);background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;transition:.15s}
+  .chip[aria-pressed="true"]{background:var(--noche);color:var(--papel);border-color:var(--noche)}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:10px;cursor:pointer}
+  .check input{margin-top:3px;accent-color:var(--granate);width:18px;height:18px;flex-shrink:0}
+  .check small{color:var(--gris);display:block}
+  .consentimiento{margin-top:20px;padding:14px;background:#fff;border:1px solid var(--borde);border-radius:14px}
+
+  .boton{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;background:var(--granate);color:#fff;font-weight:700;font-size:17px;padding:16px;border-radius:14px;transition:.2s;text-align:center}
+  .boton:hover{background:var(--granate2)}
+  .boton[disabled]{background:#b9aa97;cursor:not-allowed}
+  .boton.sec{background:transparent;color:var(--tinta);border:1.5px solid var(--tinta)}
+  .boton.sec:hover{background:rgba(0,0,0,.05)}
+  .coste{text-align:center;font-size:13px;color:var(--gris);margin-top:8px}
+
+  #resultado{margin-top:18px}
+  #resultado[hidden]{display:none}
+  .esperando{text-align:center;padding:30px 10px}
+  .vela{width:14px;height:46px;margin:0 auto 18px;background:linear-gradient(#f6efe2,#e2d6bf);border-radius:3px;position:relative}
+  .vela::before{content:"";position:absolute;left:50%;top:-22px;width:14px;height:22px;margin-left:-7px;background:radial-gradient(circle at 50% 70%,#ffd98a,#f0a030 60%,transparent 70%);border-radius:50% 50% 45% 45%;animation:llama 1.2s ease-in-out infinite alternate;filter:blur(.3px)}
+  @keyframes llama{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.12,1.2) rotate(3deg)}}
+  .esperando p{margin:4px 0}
+  .esperando .msg{font-family:"Fraunces",serif;font-size:20px}
+  .esperando .tiempo{color:var(--gris);font-size:14px}
+  .marco{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 6px #fff,0 0 0 7px var(--borde)}
+  .marco img,.marco video{display:block;width:100%;height:auto}
+  .etiqueta-ia{position:absolute;left:10px;bottom:10px;background:rgba(19,33,26,.75);color:#fff;font-size:12px;padding:4px 10px;border-radius:99px;backdrop-filter:blur(4px)}
+  .acciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acciones .boton{margin-top:14px;font-size:15px;padding:13px}
+  .error{background:#fbe9e7;border:1px solid #e5b5ae;color:#7a2620;padding:14px;border-radius:12px;font-size:15px}
+  .paso{font-size:13px;color:var(--gris);text-align:center;margin:14px 0 6px}
+
+  footer{color:#a89f8e;font-size:13px;text-align:center;padding:28px 10px 0;max-width:560px;margin:0 auto}
+  footer b{color:#d8cfbe}
+  footer p{margin:0 0 10px}
+
+  @media (max-width:520px){
+    .menu{grid-template-columns:1fr 1fr;gap:8px}
+    .opcion{padding:12px}
+    .opcion b{font-size:16px}
+    .opcion small{display:none}
+    .tarjeta{padding:22px 16px}
+  }
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<div class="envoltura">
+
+  <header>
+    <div class="sello">✦ Recuerdos con IA ✦</div>
+    <h1>Navidad con<br><em>los tuyos</em></h1>
+    <p>Da vida a esa foto antigua de la familia o hazte la foto navideña que siempre quisiste con tu mascota.</p>
+  </header>
+
+  <nav class="menu" role="tablist">
+    <button class="opcion" role="tab" aria-selected="true" data-panel="antigua">
+      <span class="ico">🕯️</span><b>Anima una foto antigua</b><small>Restaura y dale movimiento</small>
+    </button>
+    <button class="opcion" role="tab" aria-selected="false" data-panel="mascota">
+      <span class="ico">🐾</span><b>Foto con tu mascota</b><small>Escena navideña juntos</small>
+    </button>
+    <button class="opcion" disabled>
+      <span class="ico">📷</span><b>Tú de joven</b><span class="pronto">Próximamente</span>
+    </button>
+    <button class="opcion" disabled>
+      <span class="ico">🤍</span><b>Con quien echas de menos</b><span class="pronto">Próximamente</span>
+    </button>
+  </nav>
+
+  <main class="tarjeta">
+
+    <!-- FOTO ANTIGUA -->
+    <section class="panel" id="panel-antigua">
+      <h2>Anima una foto antigua</h2>
+      <p class="intro">Sube una foto de familia, de los abuelos, de aquella Navidad de los 70… Le damos un movimiento suave y natural: un parpadeo, una sonrisa. Sin voces ni frases.</p>
+
+      <div class="fotos">
+        <label class="zona una" data-zona="antigua">
+          <input type="file" accept="image/*">
+          <div class="ico">🖼️</div><b>Toca para subir la foto</b><span>Mejor si se ven bien las caras</span>
+        </label>
+      </div>
+
+      <div class="grupo">
+        <label class="check"><input type="checkbox" id="restaurar" checked>
+          <span>Restaurar antes de animar<small>Quita arañazos y manchas. Recomendado para fotos viejas.</small></span></label>
+        <label class="check"><input type="checkbox" id="colorear">
+          <span>Darle color<small>Solo si la foto es en blanco y negro.</small></span></label>
+      </div>
+
+      <div class="consentimiento">
+        <label class="check" style="margin:0"><input type="checkbox" class="acepto">
+          <span>Tengo derecho a usar esta foto (es mía, de mi familia o tengo permiso) y entiendo que el resultado es una <b>recreación con IA</b>.</span></label>
+      </div>
+
+      <button class="boton" id="btn-antigua" disabled>✨ Darle vida</button>
+      <p class="coste">Tarda entre 1 y 3 minutos. Vídeo de 5 segundos, sin sonido.</p>
+    </section>
+
+    <!-- MASCOTA -->
+    <section class="panel" id="panel-mascota" hidden>
+      <h2>Foto navideña con tu mascota</h2>
+      <p class="intro">Sube una foto tuya y otra de tu mascota, elige la escena y os juntamos en una foto de Navidad. Después, si quieres, le das movimiento.</p>
+
+      <div class="fotos dos">
+        <label class="zona" data-zona="persona">
+          <input type="file" accept="image/*">
+          <div class="ico">🙂</div><b>Tú</b><span>Foto de frente, buena luz</span>
+        </label>
+        <label class="zona" data-zona="mascota">
+          <input type="file" accept="image/*">
+          <div class="ico">🐶</div><b>Tu mascota</b><span>Que se le vea entera</span>
+        </label>
+      </div>
+
+      <div class="grupo">
+        <label class="tit">Elige la escena</label>
+        <div class="chips" id="escenas">
+          <button class="chip" data-escena="arbol" aria-pressed="true">🎄 Junto al árbol</button>
+          <button class="chip" data-escena="chimenea" aria-pressed="false">🔥 Frente a la chimenea</button>
+          <button class="chip" data-escena="nieve" aria-pressed="false">❄️ Paseo con nieve</button>
+          <button class="chip" data-escena="jerseys" aria-pressed="false">🧶 Jerséis a juego</button>
+          <button class="chip" data-escena="reyes" aria-pressed="false">👑 Mañana de Reyes</button>
+        </div>
+      </div>
+
+      <div class="consentimiento">
+        <label class="check" style="margin:0"><input type="checkbox" class="acepto">
+          <span>Tengo derecho a usar estas fotos (son mías o tengo permiso) y entiendo que el resultado es una <b>recreación con IA</b>.</span></label>
+      </div>
+
+      <button class="boton" id="btn-mascota" disabled>🎁 Crear nuestra foto</button>
+      <p class="coste">Tarda unos 20 segundos.</p>
+    </section>
+
+    <!-- RESULTADO -->
+    <section id="resultado" hidden></section>
+  </main>
+
+  <footer>
+    <p><b>Tus fotos no se guardan en esta web.</b> Se envían al servicio de IA solo para crear el resultado.</p>
+    <p>No subas fotos de famosos ni de otras personas sin su permiso. Todo lo que se genera aquí es una recreación con IA y así lo indicamos.</p>
+    <p>Hecho con cariño en Alcorcón ✦ 2026</p>
+  </footer>
+</div>
+
+<script>
+/* ---------- Nieve ---------- */
+(() => {
+  const c = document.getElementById("nieve"), x = c.getContext("2d");
+  let copos = [], w, h;
+  const tam = () => { w = c.width = innerWidth; h = c.height = innerHeight;
+    copos = Array.from({length: Math.min(120, Math.floor(w/9))}, () => ({x: Math.random()*w, y: Math.random()*h, r: Math.random()*2.2+.6, v: Math.random()*.6+.25, d: Math.random()*Math.PI*2})); };
+  addEventListener("resize", tam); tam();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  (function dibuja(){
+    x.clearRect(0,0,w,h); x.fillStyle = "rgba(246,239,226,.75)";
+    for (const p of copos){ p.y += p.v; p.d += .01; p.x += Math.sin(p.d)*.3;
+      if (p.y > h+5){ p.y = -5; p.x = Math.random()*w; }
+      x.beginPath(); x.arc(p.x,p.y,p.r,0,Math.PI*2); x.fill(); }
+    requestAnimationFrame(dibuja);
+  })();
+})();
+
+/* ---------- Estado ---------- */
+const estado = { antigua: null, persona: null, mascota: null, escena: "arbol", ocupado: false };
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const res = $("#resultado");
+
+/* ---------- Menú ---------- */
+$$(".opcion[data-panel]").forEach(b => b.addEventListener("click", () => {
+  if (estado.ocupado) return;
+  $$(".opcion[data-panel]").forEach(o => o.setAttribute("aria-selected", o === b));
+  $$(".panel").forEach(p => p.hidden = p.id !== "panel-" + b.dataset.panel);
+  res.hidden = true; res.innerHTML = "";
+}));
+
+/* ---------- Escenas ---------- */
+$$("#escenas .chip").forEach(ch => ch.addEventListener("click", () => {
+  $$("#escenas .chip").forEach(o => o.setAttribute("aria-pressed", o === ch));
+  estado.escena = ch.dataset.escena;
+}));
+
+/* ---------- Subida y compresión ---------- */
+async function comprimir(file, max = 1280) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    return cv.toDataURL("image/jpeg", 0.88);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+$$(".zona").forEach(z => {
+  const input = $("input", z);
+  const cargar = async file => {
+    if (!file || !file.type.startsWith("image/")) return;
+    try {
+      const data = await comprimir(file);
+      estado[z.dataset.zona] = data;
+      $$("img, .cambiar", z).forEach(e => e.remove());
+      const img = new Image(); img.src = data; img.alt = "";
+      const t = document.createElement("span"); t.className = "cambiar"; t.textContent = "Cambiar";
+      z.append(img, t); z.classList.add("con-foto");
+      comprobar();
+    } catch { alert("No hemos podido leer esa imagen. Prueba con otra (JPG o PNG)."); }
+  };
+  input.addEventListener("change", () => cargar(input.files[0]));
+  z.addEventListener("dragover", e => { e.preventDefault(); z.classList.add("encima"); });
+  z.addEventListener("dragleave", () => z.classList.remove("encima"));
+  z.addEventListener("drop", e => { e.preventDefault(); z.classList.remove("encima"); cargar(e.dataTransfer.files[0]); });
+});
+
+$$(".acepto").forEach(c => c.addEventListener("change", comprobar));
+function comprobar() {
+  const ok = id => $(`#panel-${id} .acepto`).checked;
+  $("#btn-antigua").disabled = estado.ocupado || !(estado.antigua && ok("antigua"));
+  $("#btn-mascota").disabled = estado.ocupado || !(estado.persona && estado.mascota && ok("mascota"));
+}
+$("#colorear").addEventListener("change", e => { if (e.target.checked) $("#restaurar").checked = true; });
+$("#restaurar").addEventListener("change", e => { if (!e.target.checked) $("#colorear").checked = false; });
+
+/* ---------- API ---------- */
+async function api(ruta, body) {
+  const r = await fetch("/.netlify/functions/" + ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Algo ha fallado. Inténtalo de nuevo.");
+  return d;
+}
+
+const MENSAJES = {
+  restaurar: ["Quitando el polvo de los años…", "Arreglando arañazos…", "Devolviendo el brillo…"],
+  video: ["Despertando el recuerdo…", "Encendiendo las velas…", "Dando el primer parpadeo…", "Ya casi, con calma…", "Los buenos recuerdos no se hacen con prisa…"],
+  mascota: ["Colgando las luces del árbol…", "Peinando a tu mascota…", "Buscando la mejor luz…", "Sonriendo para la foto…"]
+};
+
+async function generar(cuerpo, mensajes, paso) {
+  let i = 0, t0 = Date.now();
+  res.hidden = false;
+  res.innerHTML = `<div class="esperando"><div class="vela"></div>${paso ? `<p class="paso">${paso}</p>` : ""}<p class="msg">${mensajes[0]}</p><p class="tiempo">0 s</p></div>`;
+  const msg = $(".msg", res), tiempo = $(".tiempo", res);
+  const reloj = setInterval(() => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    tiempo.textContent = s < 60 ? `${s} s` : `${Math.floor(s/60)} min ${s%60} s`;
+    if (s % 6 === 0) msg.textContent = mensajes[++i % mensajes.length];
+  }, 1000);
+  try {
+    const trabajo = await api("crear", cuerpo);
+    while (Date.now() - t0 < 6 * 60 * 1000) {
+      await new Promise(r => setTimeout(r, 3500));
+      const e = await api("estado", trabajo);
+      if (e.estado === "listo") return e;
+      if (e.estado === "error") throw new Error(e.error);
+    }
+    throw new Error("Está tardando demasiado. Inténtalo de nuevo en un rato.");
+  } finally { clearInterval(reloj); }
+}
+
+function ocupado(si) {
+  estado.ocupado = si;
+  comprobar();
+  $$(".opcion[data-panel]").forEach(o => o.style.pointerEvents = si ? "none" : "");
+}
+
+function mostrarError(err) {
+  res.hidden = false;
+  res.innerHTML = `<div class="error">😕 ${err.message}</div>`;
+}
+
+function mostrarResultado(r, extra = "") {
+  const media = r.tipo === "video"
+    ? `<video src="${r.url}" autoplay loop muted playsinline controls></video>`
+    : `<img src="${r.url}" alt="Recreación con IA">`;
+  res.hidden = false;
+  res.innerHTML = `
+    <div class="marco">${media}<span class="etiqueta-ia">Recreación con IA</span></div>
+    <div class="acciones">
+      <button class="boton sec" id="descargar">⬇️ Descargar</button>
+      <button class="boton sec" id="compartir">📤 Compartir</button>
+    </div>${extra}`;
+  $("#descargar").onclick = () => descargar(r);
+  $("#compartir").onclick = () => compartir(r);
+  res.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- Descargar con etiqueta "Recreación con IA" ---------- */
+async function archivo(r) {
+  const blob = await (await fetch(r.url)).blob();
+  if (r.tipo === "video") return new File([blob], "navidad-con-los-tuyos.mp4", { type: "video/mp4" });
+  const bmp = await createImageBitmap(blob);
+  const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+  const x = cv.getContext("2d"); x.drawImage(bmp, 0, 0);
+  const f = Math.max(14, Math.round(cv.width / 45));
+  x.font = `600 ${f}px "DM Sans", sans-serif`;
+  const txt = "Recreación con IA", pw = x.measureText(txt).width + f * 1.4, ph = f * 1.9;
+  x.fillStyle = "rgba(19,33,26,.75)";
+  x.beginPath(); x.roundRect(f * .8, cv.height - ph - f * .8, pw, ph, ph / 2); x.fill();
+  x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(txt, f * 1.5, cv.height - ph / 2 - f * .8);
+  const out = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.92));
+  return new File([out], "navidad-con-los-tuyos.jpg", { type: "image/jpeg" });
+}
+async function descargar(r) {
+  try {
+    const f = await archivo(r);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch { window.open(r.url, "_blank"); }
+}
+async function compartir(r) {
+  try {
+    const f = await archivo(r);
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: "Navidad con los tuyos", text: "Mira lo que he hecho ✨ (recreación con IA)" });
+      return;
+    }
+  } catch (e) { if (e.name === "AbortError") return; }
+  descargar(r);
+}
+
+/* ---------- Flujo: foto antigua ---------- */
+$("#btn-antigua").addEventListener("click", async () => {
+  ocupado(true);
+  try {
+    let foto = estado.antigua;
+    const restaurar = $("#restaurar").checked;
+    if (restaurar) {
+      const r1 = await generar({ tipo: "restaurar", foto, colorear: $("#colorear").checked }, MENSAJES.restaurar, "Paso 1 de 2 · Restaurando la foto");
+      foto = r1.url;
+    }
+    const r2 = await generar({ tipo: "animar", foto, origen: "antigua" }, MENSAJES.video, restaurar ? "Paso 2 de 2 · Dándole movimiento (1–3 min)" : "Dándole movimiento (1–3 min)");
+    mostrarResultado(r2, restaurar ? `<button class="boton sec" id="ver-restaurada">🖼️ Ver también la foto restaurada</button>` : "");
+    if (restaurar) $("#ver-restaurada").onclick = () => mostrarResultado({ url: foto, tipo: "imagen" });
+  } catch (e) { mostrarError(e); }
+  ocupado(false);
+});
+
+/* ---------- Flujo: mascota ---------- */
+$("#btn-mascota").addEventListener("click", async () => {
+  ocupado(true);
+  try {
+    const r = await generar({ tipo: "mascota", persona: estado.persona, mascota: estado.mascota, escena: estado.escena }, MENSAJES.mascota);
+    mostrarResultado(r, `<button class="boton" id="animar-mascota">✨ Darle movimiento</button><p class="coste">Vídeo de 5 segundos · tarda 1–3 minutos</p>`);
+    $("#animar-mascota").onclick = async () => {
+      ocupado(true);
+      try {
+        const v = await generar({ tipo: "animar", foto: r.url, origen: "mascota" }, MENSAJES.video, "Dándole movimiento (1–3 min)");
+        mostrarResultado(v, `<button class="boton sec" id="ver-foto">🖼️ Ver la foto</button>`);
+        $("#ver-foto").onclick = () => mostrarResultado(r);
+      } catch (e) { mostrarError(e); }
+      ocupado(false);
+    };
+  } catch (e) { mostrarError(e); }
+  ocupado(false);
+});
+</script>
+</body>
+</html>

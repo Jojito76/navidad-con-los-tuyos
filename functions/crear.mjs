@@ -1,0 +1,139 @@
+// Envía un trabajo a fal.ai (cola) y devuelve las URLs para consultar el estado.
+// Necesita la variable de entorno FAL_KEY en Netlify.
+import { getStore } from "@netlify/blobs";
+
+const MODELO_IMAGEN = "fal-ai/nano-banana-2/edit";
+const MODELO_VIDEO = "fal-ai/kling-video/v2.6/pro/image-to-video";
+
+const LIMITE_FOTOS = parseInt(process.env.LIMITE_FOTOS_DIA || "5", 10);
+const LIMITE_VIDEOS = parseInt(process.env.LIMITE_VIDEOS_DIA || "2", 10);
+const MAX_BYTES_IMAGEN = 4 * 1024 * 1024; // 4 MB por foto (ya llegan comprimidas)
+
+const ESCENAS = {
+  arbol: "sitting together on a cozy sofa next to a beautifully decorated Christmas tree with warm fairy lights",
+  nieve: "walking together along a snowy village street at dusk, with Christmas lights in the shop windows",
+  chimenea: "relaxing together in front of a crackling fireplace with Christmas stockings hung on the mantel",
+  jerseys: "posing for a cheerful holiday portrait wearing matching knitted Christmas sweaters (the pet wears a small matching knitted sweater)",
+  reyes: "in a warm Spanish living room on the morning of Three Kings Day (Reyes), surrounded by wrapped presents and a roscón de Reyes on the table"
+};
+
+const PROMPT_MASCOTA = (escena) =>
+  `Create one single photorealistic Christmas photograph featuring the person from the first image and the pet from the second image, ${escena}. ` +
+  `Keep the person's face, features, age and identity exactly as in the first image. ` +
+  `Keep the pet's species, breed, markings and colours exactly as in the second image. ` +
+  `Warm, cozy, natural lighting, like a real family photo. No text, no watermark.`;
+
+const PROMPT_RESTAURAR = (colorear) =>
+  `Restore this old photograph: remove scratches, dust, creases, stains and fading, and gently improve sharpness and contrast. ` +
+  `Keep every face, expression, identity, pose, clothing and the composition exactly the same. Do not add or remove people or objects. ` +
+  `It must still look like an authentic photograph.` +
+  (colorear ? ` Colorize it with natural, realistic, period-appropriate colours.` : "");
+
+const PROMPT_ANIMAR = {
+  antigua:
+    "Bring this photograph gently to life with subtle, natural, respectful movement: soft breathing, a natural blink, a slight warm smile and a small, gentle head movement. " +
+    "Keep each person's face, identity, clothing and the photo's style exactly as in the original. Static camera. " +
+    "The people do not talk and do not open their mouths to speak. Do not add new people or objects.",
+  mascota:
+    "Bring this Christmas photo gently to life: the person smiles warmly and softly strokes the pet, the pet moves naturally (looks around, wags its tail or ears). " +
+    "Festive lights twinkle softly. Slow, slight camera push-in. Keep the identity of the person and the pet exactly as in the image. Nobody talks."
+};
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
+
+function imagenValida(s) {
+  if (typeof s !== "string") return false;
+  if (s.startsWith("data:image/")) return s.length * 0.75 <= MAX_BYTES_IMAGEN;
+  // Resultados previos generados por fal (para animar una foto ya creada)
+  try {
+    const u = new URL(s);
+    return (
+      u.protocol === "https:" &&
+      (u.hostname.endsWith(".fal.media") ||
+        u.hostname === "fal.media" ||
+        (u.hostname === "storage.googleapis.com" && u.pathname.startsWith("/falserverless/")))
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function comprobarLimite(ip, clase) {
+  try {
+    const store = getStore("limites-diarios");
+    const hoy = new Date().toISOString().slice(0, 10);
+    const clave = `${hoy}_${ip}`;
+    const datos = (await store.get(clave, { type: "json" })) || { fotos: 0, videos: 0 };
+    const limite = clase === "videos" ? LIMITE_VIDEOS : LIMITE_FOTOS;
+    if (datos[clase] >= limite) return false;
+    datos[clase] += 1;
+    await store.setJSON(clave, datos);
+    return true;
+  } catch (e) {
+    // Si Blobs falla no bloqueamos (el saldo prepago de fal pone el tope real)
+    console.error("Límite no comprobado:", e.message);
+    return true;
+  }
+}
+
+export default async (req, context) => {
+  if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
+  if (!process.env.FAL_KEY) return json({ error: "Falta configurar la clave FAL_KEY en Netlify." }, 500);
+
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Petición no válida." }, 400);
+  }
+
+  const { tipo } = body;
+  let modelo, input, clase;
+
+  if (tipo === "mascota") {
+    const { persona, mascota, escena } = body;
+    if (!imagenValida(persona) || !imagenValida(mascota)) return json({ error: "Faltan las fotos o son demasiado grandes." }, 400);
+    if (!ESCENAS[escena]) return json({ error: "Escena no válida." }, 400);
+    modelo = MODELO_IMAGEN;
+    clase = "fotos";
+    input = { prompt: PROMPT_MASCOTA(ESCENAS[escena]), image_urls: [persona, mascota], aspect_ratio: "4:5", output_format: "jpeg", safety_tolerance: "2", num_images: 1 };
+  } else if (tipo === "restaurar") {
+    const { foto, colorear } = body;
+    if (!imagenValida(foto)) return json({ error: "Falta la foto o es demasiado grande." }, 400);
+    modelo = MODELO_IMAGEN;
+    clase = "fotos";
+    input = { prompt: PROMPT_RESTAURAR(!!colorear), image_urls: [foto], aspect_ratio: "auto", output_format: "jpeg", safety_tolerance: "2", num_images: 1 };
+  } else if (tipo === "animar") {
+    const { foto, origen } = body;
+    if (!imagenValida(foto)) return json({ error: "Falta la foto o es demasiado grande." }, 400);
+    modelo = MODELO_VIDEO;
+    clase = "videos";
+    input = {
+      prompt: PROMPT_ANIMAR[origen === "mascota" ? "mascota" : "antigua"],
+      start_image_url: foto,
+      duration: "5",
+      generate_audio: false,
+      negative_prompt: "talking, speaking, lip sync, distorted face, extra people, blur, low quality"
+    };
+  } else {
+    return json({ error: "Tipo no válido." }, 400);
+  }
+
+  const ip = context?.ip || req.headers.get("x-nf-client-connection-ip") || "desconocida";
+  if (!(await comprobarLimite(ip, clase))) {
+    return json({ error: clase === "videos" ? "Has llegado al límite de vídeos de hoy. ¡Vuelve mañana!" : "Has llegado al límite de fotos de hoy. ¡Vuelve mañana!" }, 429);
+  }
+
+  const r = await fetch(`https://queue.fal.run/${modelo}`, {
+    method: "POST",
+    headers: { Authorization: `Key ${process.env.FAL_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(input)
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.status_url) {
+    console.error("fal error", r.status, JSON.stringify(data).slice(0, 500));
+    return json({ error: "El servicio de IA no ha aceptado la petición. Prueba con otra foto." }, 502);
+  }
+  return json({ status_url: data.status_url, response_url: data.response_url });
+};
