@@ -36,8 +36,40 @@ const PROMPT_ANIMAR = {
     "The people do not talk and do not open their mouths to speak. Do not add new people or objects.",
   mascota:
     "Bring this Christmas photo gently to life: the person smiles warmly and softly strokes the pet, the pet moves naturally (looks around, wags its tail or ears). " +
-    "Festive lights twinkle softly. Slow, slight camera push-in. Keep the identity of the person and the pet exactly as in the image. Nobody talks."
+    "Festive lights twinkle softly. Slow, slight camera push-in. Keep the identity of the person and the pet exactly as in the image. Nobody talks.",
+  navidad:
+    "Bring this Christmas photo gently to life: the people smile with joy and look at each other, the Christmas character(s) wave and greet them warmly, " +
+    "festive lights twinkle softly, maybe a few snowflakes or sparkles. Slow, slight camera push-in. Keep everyone's identity exactly as in the image. Nobody talks."
 };
+
+// Personajes tradicionales (sin derechos de autor)
+const PERSONAJES = {
+  reyes: {
+    quien: "the Three Wise Men of the Spanish tradition (Los Reyes Magos): Melchor, an elderly king with a long white beard; Gaspar, a king with a brown beard; and Baltasar, a Black king with a dark beard; all three wearing rich velvet and gold royal robes, capes and crowns, carrying gifts",
+    donde: "in a majestic royal hall lit with warm golden light, with wrapped presents and an Epiphany-night atmosphere"
+  },
+  papanoel: {
+    quien: "Santa Claus (Papá Noel), a jolly man with a big white beard, red suit with white fur trim, black belt and boots",
+    donde: "in a cozy living room next to a beautifully decorated Christmas tree and a crackling fireplace"
+  },
+  cartero: {
+    quien: "the Royal Page (Cartero Real) of the Spanish Christmas tradition, a friendly young royal messenger in an elegant medieval-style velvet costume with a feathered hat",
+    donde: "next to an ornate golden royal mailbox for children's letters, in a festive Spanish town square at night with Christmas lights"
+  },
+  olentzero: {
+    quien: "Olentzero, the kind charcoal-maker of the Basque Christmas tradition: a chubby, bearded rustic man with a black Basque beret (txapela), traditional Basque farmer clothes, a pipe and a sack of gifts",
+    donde: "in a snowy Basque mountain village with a stone farmhouse and warm Christmas lights"
+  }
+};
+const ESTILOS = {
+  real: "Photorealistic, like a real professional Christmas photograph, natural warm lighting.",
+  dibujo3d: "Rendered as a high-quality stylized 3D animated movie scene (generic modern 3D animation look, soft cinematic lighting). Everyone, including the people from the photo, is shown in this same 3D style while staying clearly recognizable."
+};
+const PROMPT_PERSONAJES = (p, estilo) =>
+  `Create one single Christmas image featuring the people from the photo together with ${p.quien}, ${p.donde}. ` +
+  `The people from the photo are next to the character(s), happy and close, as if they really met. ` +
+  `Keep every person from the photo: same number of people, and each face, features, age and identity recognizable exactly as in the photo. ` +
+  `${estilo} No text, no watermark.`;
 
 const PROMPT_ANTES_AHORA =
   "A smooth, continuous and emotional transformation from the first frame to the last frame: the same couple gradually and naturally ages, " +
@@ -104,6 +136,13 @@ export default async (req, context) => {
     modelo = MODELO_IMAGEN;
     clase = "fotos";
     input = { prompt: PROMPT_MASCOTA(ESCENAS[escena]), image_urls: [persona, mascota], aspect_ratio: "4:5", output_format: "jpeg", safety_tolerance: "2", num_images: 1 };
+  } else if (tipo === "personajes") {
+    const { foto, personaje, estilo } = body;
+    if (!imagenValida(foto)) return json({ error: "Falta la foto o es demasiado grande." }, 400);
+    if (!PERSONAJES[personaje] || !ESTILOS[estilo]) return json({ error: "Opción no válida." }, 400);
+    modelo = MODELO_IMAGEN;
+    clase = "fotos";
+    input = { prompt: PROMPT_PERSONAJES(PERSONAJES[personaje], ESTILOS[estilo]), image_urls: [foto], aspect_ratio: "4:5", output_format: "jpeg", safety_tolerance: "2", num_images: 1 };
   } else if (tipo === "restaurar") {
     const { foto, colorear } = body;
     if (!imagenValida(foto)) return json({ error: "Falta la foto o es demasiado grande." }, 400);
@@ -116,7 +155,7 @@ export default async (req, context) => {
     modelo = MODELO_VIDEO;
     clase = "videos";
     input = {
-      prompt: PROMPT_ANIMAR[origen === "mascota" ? "mascota" : "antigua"],
+      prompt: PROMPT_ANIMAR[["mascota", "navidad"].includes(origen) ? origen : "antigua"],
       start_image_url: foto,
       duration: "5",
       generate_audio: false,
