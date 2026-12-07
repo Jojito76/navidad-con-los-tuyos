@@ -39,6 +39,12 @@ const PROMPT_ANIMAR = {
     "Festive lights twinkle softly. Slow, slight camera push-in. Keep the identity of the person and the pet exactly as in the image. Nobody talks."
 };
 
+const PROMPT_ANTES_AHORA =
+  "A smooth, continuous and emotional transformation from the first frame to the last frame: the same couple gradually and naturally ages, " +
+  "as if the years gently pass from their wedding day to the present day. The surroundings and clothing softly transition as well. " +
+  "Warm, tender light, gentle subtle movement, they keep a soft smile. Keep both people's identities consistent throughout the whole video. " +
+  "Nobody talks. No text, no extra people.";
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 
@@ -115,6 +121,19 @@ export default async (req, context) => {
       duration: "5",
       generate_audio: false,
       negative_prompt: "talking, speaking, lip sync, distorted face, extra people, blur, low quality"
+    };
+  } else if (tipo === "antesyahora") {
+    const { antes, ahora } = body;
+    if (!imagenValida(antes) || !imagenValida(ahora)) return json({ error: "Faltan las fotos o son demasiado grandes." }, 400);
+    modelo = MODELO_VIDEO;
+    clase = "videos";
+    input = {
+      prompt: PROMPT_ANTES_AHORA,
+      start_image_url: antes,
+      end_image_url: ahora,
+      duration: "5",
+      generate_audio: false,
+      negative_prompt: "talking, speaking, distorted face, identity change, extra people, text, blur, low quality"
     };
   } else {
     return json({ error: "Tipo no válido." }, 400);
