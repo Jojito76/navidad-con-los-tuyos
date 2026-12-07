@@ -35,6 +35,22 @@
   .opcion[aria-selected="true"]{background:var(--papel);color:var(--tinta);border-color:var(--papel)}
   .opcion[aria-selected="true"] small{color:var(--gris)}
   .opcion[disabled]{cursor:default;opacity:.5}
+  .opcion.destacada{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}
+  .opcion.destacada .ico{font-size:32px}
+  .opcion.destacada>div{display:flex;flex-direction:column;gap:2px}
+  .nuevo{display:inline-block;font-family:"DM Sans",sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:var(--granate);color:#fff;padding:2px 7px;border-radius:99px;vertical-align:middle;margin-left:6px}
+  .campo{display:block;margin-top:14px}
+  .campo span{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+  .campo input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--borde);border-radius:12px;background:#fff;color:var(--tinta)}
+  .campo input:focus{outline:2px solid var(--oro);border-color:var(--oro)}
+  .dos-campos{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
+  .dos-campos .campo{margin-top:0}
+  .vista-titulo{margin-top:16px;text-align:center;background:var(--noche);color:var(--papel);border-radius:14px;padding:16px 10px}
+  .vista-titulo .num{font-family:"Fraunces",serif;font-size:34px;color:var(--oro);line-height:1}
+  .vista-titulo .ocasion{font-family:"Fraunces",serif;font-size:18px}
+  .vista-titulo .nombres{font-family:"Fraunces",serif;font-style:italic;color:#cfc6b4}
+  .consejo{font-size:13px;color:var(--gris);background:#fff;border-left:3px solid var(--oro);padding:8px 12px;border-radius:0 10px 10px 0;margin:12px 0 0}
+  .zona .marca{position:absolute;top:8px;left:8px;background:var(--granate);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;z-index:2;pointer-events:none}
   .pronto{align-self:flex-start;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:rgba(201,164,92,.2);color:var(--oro);padding:2px 8px;border-radius:99px;margin-top:4px}
 
   .tarjeta{background:var(--papel);border-radius:24px;padding:26px 22px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
@@ -111,11 +127,14 @@
   <header>
     <div class="sello">✦ Recuerdos con IA ✦</div>
     <h1>Navidad con<br><em>los tuyos</em></h1>
-    <p>Da vida a esa foto antigua de la familia o hazte la foto navideña que siempre quisiste con tu mascota.</p>
+    <p>Del día de la boda a hoy, fotos antiguas que vuelven a moverse y la foto navideña con tu mascota que siempre quisiste.</p>
   </header>
 
   <nav class="menu" role="tablist">
-    <button class="opcion" role="tab" aria-selected="true" data-panel="antigua">
+    <button class="opcion destacada" role="tab" aria-selected="true" data-panel="antesyahora">
+      <span class="ico">💍</span><div><b>Antes y ahora <span class="nuevo">Nuevo</span></b><small>Bodas de plata, de oro, aniversarios: del día de la boda a hoy</small></div>
+    </button>
+    <button class="opcion" role="tab" aria-selected="false" data-panel="antigua">
       <span class="ico">🕯️</span><b>Anima una foto antigua</b><small>Restaura y dale movimiento</small>
     </button>
     <button class="opcion" role="tab" aria-selected="false" data-panel="mascota">
@@ -131,8 +150,53 @@
 
   <main class="tarjeta">
 
+    <!-- ANTES Y AHORA -->
+    <section class="panel" id="panel-antesyahora">
+      <h2>Antes y ahora</h2>
+      <p class="intro">Del día de la boda a hoy, en un solo vídeo con su título, sus nombres y música. Perfecto para unas bodas de plata, de oro o cualquier aniversario.</p>
+
+      <div class="fotos dos">
+        <label class="zona" data-zona="antes">
+          <input type="file" accept="image/*">
+          <span class="marca">ANTES</span>
+          <div class="ico">💒</div><b>El día de la boda</b><span>La foto antigua</span>
+        </label>
+        <label class="zona" data-zona="ahora">
+          <input type="file" accept="image/*">
+          <span class="marca">AHORA</span>
+          <div class="ico">💑</div><b>Hoy</b><span>Una foto reciente de los dos</span>
+        </label>
+      </div>
+      <p class="consejo">💡 Queda mejor si en las dos fotos salen los dos, de cuerpo parecido y en una postura parecida (de pie, juntos, mirando a cámara).</p>
+
+      <div class="dos-campos" style="margin-top:16px">
+        <label class="campo"><span>Nombres</span><input id="ay-nombres" maxlength="40" placeholder="Mari y Antonio"></label>
+        <label class="campo"><span>Año de la boda</span><input id="ay-anio" type="number" inputmode="numeric" min="1930" placeholder="2001"></label>
+      </div>
+      <label class="campo"><span>Mensaje final</span><input id="ay-mensaje" maxlength="40" value="¡Felicidades!"></label>
+
+      <div class="vista-titulo" id="ay-vista">
+        <div class="num">— años</div><div class="ocasion">Escribe el año de la boda</div><div class="nombres">&nbsp;</div>
+      </div>
+
+      <div class="grupo">
+        <label class="check"><input type="checkbox" id="ay-restaurar" checked>
+          <span>Restaurar la foto de la boda<small>Quita arañazos, manchas y color pasado.</small></span></label>
+        <label class="check"><input type="checkbox" id="ay-musica" checked>
+          <span>Con música de caja de música<small>Una melodía suave, compuesta para la web.</small></span></label>
+      </div>
+
+      <div class="consentimiento">
+        <label class="check" style="margin:0"><input type="checkbox" class="acepto">
+          <span>Tengo derecho a usar estas fotos (son mías, de mi familia o tengo permiso) y entiendo que el resultado es una <b>recreación con IA</b>.</span></label>
+      </div>
+
+      <button class="boton" id="btn-antesyahora" disabled>💍 Crear nuestro vídeo</button>
+      <p class="coste">Tarda entre 2 y 4 minutos. Deja esta pestaña abierta y a la vista mientras tanto.</p>
+    </section>
+
     <!-- FOTO ANTIGUA -->
-    <section class="panel" id="panel-antigua">
+    <section class="panel" id="panel-antigua" hidden>
       <h2>Anima una foto antigua</h2>
       <p class="intro">Sube una foto de familia, de los abuelos, de aquella Navidad de los 70… Le damos un movimiento suave y natural: un parpadeo, una sonrisa. Sin voces ni frases.</p>
 
@@ -225,7 +289,8 @@
 })();
 
 /* ---------- Estado ---------- */
-const estado = { antigua: null, persona: null, mascota: null, escena: "arbol", ocupado: false };
+const estado = { antigua: null, persona: null, mascota: null, antes: null, ahora: null, escena: "arbol", ocupado: false };
+const ANIO_ACTUAL = new Date().getFullYear();
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const res = $("#resultado");
@@ -245,14 +310,20 @@ $$("#escenas .chip").forEach(ch => ch.addEventListener("click", () => {
 }));
 
 /* ---------- Subida y compresión ---------- */
-async function comprimir(file, max = 1280) {
+// ratio (ancho/alto) opcional: recorta al centro para que las dos fotos de "antes y ahora" encajen igual
+async function comprimir(file, max = 1280, ratio = null) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
-    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+    if (ratio) {
+      if (sw / sh > ratio) { const nw = sh * ratio; sx = (sw - nw) / 2; sw = nw; }
+      else { const nh = sw / ratio; sy = (sh - nh) * 0.35; sh = nh; } // un poco hacia arriba: ahí suelen estar las caras
+    }
+    const k = Math.min(1, max / Math.max(sw, sh));
     const cv = document.createElement("canvas");
-    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
-    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+    cv.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
     return cv.toDataURL("image/jpeg", 0.88);
   } finally { URL.revokeObjectURL(url); }
 }
@@ -262,7 +333,8 @@ $$(".zona").forEach(z => {
   const cargar = async file => {
     if (!file || !file.type.startsWith("image/")) return;
     try {
-      const data = await comprimir(file);
+      const ratio = ["antes", "ahora"].includes(z.dataset.zona) ? 3 / 4 : null;
+      const data = await comprimir(file, 1280, ratio);
       estado[z.dataset.zona] = data;
       $$("img, .cambiar", z).forEach(e => e.remove());
       const img = new Image(); img.src = data; img.alt = "";
@@ -282,7 +354,31 @@ function comprobar() {
   const ok = id => $(`#panel-${id} .acepto`).checked;
   $("#btn-antigua").disabled = estado.ocupado || !(estado.antigua && ok("antigua"));
   $("#btn-mascota").disabled = estado.ocupado || !(estado.persona && estado.mascota && ok("mascota"));
+  $("#btn-antesyahora").disabled = estado.ocupado || !(estado.antes && estado.ahora && datosTitulo() && ok("antesyahora"));
 }
+
+/* ---------- Título de "Antes y ahora" ---------- */
+const OCASIONES = { 1: "Bodas de papel", 5: "Bodas de madera", 10: "Bodas de estaño", 15: "Bodas de cristal", 20: "Bodas de porcelana",
+  25: "Bodas de plata", 30: "Bodas de perla", 40: "Bodas de rubí", 45: "Bodas de zafiro", 50: "Bodas de oro", 55: "Bodas de esmeralda", 60: "Bodas de diamante" };
+function datosTitulo() {
+  const anio = parseInt($("#ay-anio").value, 10);
+  if (!anio || anio < 1920 || anio >= ANIO_ACTUAL) return null;
+  const anios = ANIO_ACTUAL - anio;
+  return {
+    anios, anio,
+    ocasion: OCASIONES[anios] || "de amor",
+    nombres: $("#ay-nombres").value.trim(),
+    mensaje: $("#ay-mensaje").value.trim()
+  };
+}
+function vistaTitulo() {
+  const d = datosTitulo(), v = $("#ay-vista");
+  $(".num", v).textContent = d ? `${d.anios} años` : "— años";
+  $(".ocasion", v).textContent = d ? d.ocasion : "Escribe el año de la boda";
+  $(".nombres", v).innerHTML = d && d.nombres ? d.nombres.replace(/[<>&]/g, "") : "&nbsp;";
+  comprobar();
+}
+["#ay-anio", "#ay-nombres", "#ay-mensaje"].forEach(s => $(s).addEventListener("input", vistaTitulo));
 $("#colorear").addEventListener("change", e => { if (e.target.checked) $("#restaurar").checked = true; });
 $("#restaurar").addEventListener("change", e => { if (!e.target.checked) $("#colorear").checked = false; });
 
@@ -297,6 +393,7 @@ async function api(ruta, body) {
 const MENSAJES = {
   restaurar: ["Quitando el polvo de los años…", "Arreglando arañazos…", "Devolviendo el brillo…"],
   video: ["Despertando el recuerdo…", "Encendiendo las velas…", "Dando el primer parpadeo…", "Ya casi, con calma…", "Los buenos recuerdos no se hacen con prisa…"],
+  antesyahora: ["Pasando las hojas del álbum…", "Contando aniversarios…", "Juntando el antes y el ahora…", "Los mejores años no tienen prisa…"],
   mascota: ["Colgando las luces del árbol…", "Peinando a tu mascota…", "Buscando la mejor luz…", "Sonriendo para la foto…"]
 };
 
@@ -339,7 +436,7 @@ function mostrarResultado(r, extra = "") {
     : `<img src="${r.url}" alt="Recreación con IA">`;
   res.hidden = false;
   res.innerHTML = `
-    <div class="marco">${media}<span class="etiqueta-ia">Recreación con IA</span></div>
+    <div class="marco">${media}${r.archivo ? "" : '<span class="etiqueta-ia">Recreación con IA</span>'}</div>
     <div class="acciones">
       <button class="boton sec" id="descargar">⬇️ Descargar</button>
       <button class="boton sec" id="compartir">📤 Compartir</button>
@@ -351,6 +448,7 @@ function mostrarResultado(r, extra = "") {
 
 /* ---------- Descargar con etiqueta "Recreación con IA" ---------- */
 async function archivo(r) {
+  if (r.archivo) return r.archivo;
   const blob = await (await fetch(r.url)).blob();
   if (r.tipo === "video") return new File([blob], "navidad-con-los-tuyos.mp4", { type: "video/mp4" });
   const bmp = await createImageBitmap(blob);
@@ -382,6 +480,145 @@ async function compartir(r) {
   } catch (e) { if (e.name === "AbortError") return; }
   descargar(r);
 }
+
+/* ---------- Caja de música (melodía original, generada en el navegador) ---------- */
+function cajaDeMusica(ac, destino, duracion) {
+  const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51 };
+  const melodia = ["E5","G5","C6","G5", "D5","G5","B5","G5", "C5","E5","A5","E5", "F5","A5","C6","A5",
+                   "E5","G5","C6","E6", "D6","B5","G5","D5", "C5","E5","G5","C6", "C6",null,null,null];
+  const salida = ac.createGain(); salida.gain.value = 0.32;
+  const eco = ac.createDelay(); eco.delayTime.value = 0.28;
+  const ecoG = ac.createGain(); ecoG.gain.value = 0.25;
+  salida.connect(destino); salida.connect(eco); eco.connect(ecoG); ecoG.connect(eco); ecoG.connect(destino);
+  const t0 = ac.currentTime + 0.05, paso = 0.32;
+  for (let i = 0; t0 + i * paso < t0 + duracion - 0.3; i++) {
+    const nota = melodia[i % melodia.length]; if (!nota) continue;
+    const t = t0 + i * paso;
+    [[1, "sine", 0.5], [2, "sine", 0.12], [3.01, "triangle", 0.05]].forEach(([mult, tipo, vol]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = tipo; o.frequency.value = N[nota] * mult;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+      o.connect(g); g.connect(salida); o.start(t); o.stop(t + 1.7);
+    });
+  }
+  // fundido final
+  salida.gain.setValueAtTime(0.32, t0 + duracion - 1.2);
+  salida.gain.linearRampToValueAtTime(0.0001, t0 + duracion);
+}
+
+/* ---------- Montaje: vídeo + letras + música, grabado en el navegador ---------- */
+async function componer(urlVideo, d, ac, alAvanzar) {
+  await document.fonts.ready;
+  const blobUrl = URL.createObjectURL(await (await fetch(urlVideo)).blob());
+  const v = document.createElement("video");
+  v.src = blobUrl; v.muted = true; v.playsInline = true; v.preload = "auto";
+  await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = () => ko(new Error("No se pudo cargar el vídeo")); });
+
+  const W = v.videoWidth, H = v.videoHeight;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  const INTRO = 1.8, OUTRO = 2.8, DUR = v.duration || 5, TOTAL = INTRO + DUR + OUTRO;
+
+  const stream = cv.captureStream(30);
+  if (ac) {
+    const dest = ac.createMediaStreamDestination();
+    cajaDeMusica(ac, dest, TOTAL);
+    stream.addTrack(dest.stream.getAudioTracks()[0]);
+  }
+  const tipos = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+  const mime = tipos.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) throw new Error("Este navegador no permite montar el vídeo");
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+  const trozos = []; rec.ondataavailable = e => e.data.size && trozos.push(e.data);
+  const fin = new Promise(ok => rec.onstop = ok);
+
+  const s = W / 1080; // escala de letras
+  const suave = (a, b, t) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  function texto(str, y, tam, { fuente = "Fraunces", peso = 600, estilo = "normal", color = "#fff", alpha = 1 } = {}) {
+    x.save(); x.globalAlpha = alpha; x.font = `${estilo} ${peso} ${tam * s}px "${fuente}", serif`;
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = color;
+    x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 18 * s; x.shadowOffsetY = 2 * s;
+    x.fillText(str, W / 2, y, W * 0.9); x.restore();
+  }
+  function capas(t) {
+    // degradados para que se lean las letras
+    let g = x.createLinearGradient(0, 0, 0, H * 0.38);
+    g.addColorStop(0, "rgba(10,18,14,.78)"); g.addColorStop(1, "rgba(10,18,14,0)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H * 0.38);
+    g = x.createLinearGradient(0, H * 0.62, 0, H);
+    g.addColorStop(0, "rgba(10,18,14,0)"); g.addColorStop(1, "rgba(10,18,14,.8)");
+    x.fillStyle = g; x.fillRect(0, H * 0.62, W, H * 0.38);
+
+    const a1 = suave(0.2, 1.2, t);
+    texto(`${d.anios} años`, H * 0.085, 118, { color: "#e3c27a", alpha: a1 });
+    texto(d.ocasion, H * 0.16, 58, { alpha: suave(0.5, 1.5, t) });
+    if (d.nombres) texto(d.nombres, H * 0.215, 48, { estilo: "italic", peso: 400, color: "#efe6d4", alpha: suave(0.8, 1.8, t) });
+
+    texto(`${d.anio}  ·  ${ANIO_ACTUAL}`, H * 0.9, 44, { fuente: "DM Sans", peso: 500, color: "#efe6d4", alpha: suave(0.3, 1.3, t) });
+    const tf = INTRO + DUR;
+    if (d.mensaje) texto(d.mensaje, H * 0.82, 86, { alpha: suave(tf, tf + 1, t) });
+
+    // etiqueta obligatoria
+    x.save(); x.font = `600 ${22 * s}px "DM Sans", sans-serif`;
+    const et = "Recreación con IA", pw = x.measureText(et).width + 28 * s, ph = 40 * s;
+    x.fillStyle = "rgba(19,33,26,.7)"; x.beginPath(); x.roundRect(20 * s, H - ph - 20 * s, pw, ph, ph / 2); x.fill();
+    x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(et, 34 * s, H - ph / 2 - 20 * s); x.restore();
+  }
+
+  v.currentTime = 0;
+  await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 400); });
+  rec.start(250);
+  const inicio = performance.now();
+  let lanzado = false;
+  await new Promise(ok => {
+    (function cuadro() {
+      const t = (performance.now() - inicio) / 1000;
+      if (t >= INTRO && !lanzado) { lanzado = true; v.play().catch(() => {}); }
+      x.drawImage(v, 0, 0, W, H);
+      capas(t);
+      alAvanzar && alAvanzar(Math.min(1, t / TOTAL));
+      if (t >= TOTAL) return ok();
+      requestAnimationFrame(cuadro);
+    })();
+  });
+  rec.stop(); await fin;
+  URL.revokeObjectURL(blobUrl);
+  const ext = mime.includes("mp4") ? "mp4" : "webm";
+  const archivo = new File(trozos, `antes-y-ahora.${ext}`, { type: mime.split(";")[0] });
+  return { url: URL.createObjectURL(archivo), tipo: "video", archivo };
+}
+
+/* ---------- Flujo: antes y ahora ---------- */
+$("#btn-antesyahora").addEventListener("click", async () => {
+  const d = datosTitulo(); if (!d) return;
+  // El audio se prepara aquí, con el toque del usuario, o el móvil no lo deja sonar
+  let ac = null;
+  if ($("#ay-musica").checked) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
+  ocupado(true);
+  let bruto = null;
+  try {
+    let antes = estado.antes;
+    const restaurar = $("#ay-restaurar").checked;
+    const total = restaurar ? 3 : 2;
+    if (restaurar) {
+      const r1 = await generar({ tipo: "restaurar", foto: antes }, MENSAJES.restaurar, `Paso 1 de ${total} · Restaurando la foto de la boda`);
+      antes = r1.url;
+    }
+    bruto = await generar({ tipo: "antesyahora", antes, ahora: estado.ahora }, MENSAJES.antesyahora, `Paso ${total - 1} de ${total} · Pasando los años (1–3 min)`);
+
+    res.innerHTML = `<div class="esperando"><div class="vela"></div><p class="paso">Paso ${total} de ${total} · Poniendo letras y música</p><p class="msg">Montando vuestro vídeo…</p><p class="tiempo">0 %</p></div>`;
+    const final = await componer(bruto.url, d, ac, p => { const e = $(".tiempo", res); if (e) e.textContent = Math.round(p * 100) + " %"; });
+    mostrarResultado(final, `<button class="boton sec" id="ver-bruto">🎞️ Descargar también sin letras</button>`);
+    $("#ver-bruto").onclick = () => descargar(bruto);
+  } catch (e) {
+    if (bruto) {
+      // Si falla solo el montaje, al menos entregamos el vídeo de la IA
+      mostrarResultado(bruto, `<p class="coste">No hemos podido añadir letras y música en este navegador, pero aquí tienes el vídeo.</p>`);
+    } else mostrarError(e);
+  }
+  if (ac) setTimeout(() => ac.close().catch(() => {}), 1000);
+  ocupado(false);
+});
 
 /* ---------- Flujo: foto antigua ---------- */
 $("#btn-antigua").addEventListener("click", async () => {
