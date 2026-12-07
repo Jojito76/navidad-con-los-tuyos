@@ -127,12 +127,15 @@
   <header>
     <div class="sello">✦ Recuerdos con IA ✦</div>
     <h1>Navidad con<br><em>los tuyos</em></h1>
-    <p>Del día de la boda a hoy, fotos antiguas que vuelven a moverse y la foto navideña con tu mascota que siempre quisiste.</p>
+    <p>Tu foto con los Reyes Magos o Papá Noel, del día de la boda a hoy, fotos antiguas que vuelven a moverse y la foto navideña con tu mascota.</p>
   </header>
 
   <nav class="menu" role="tablist">
     <button class="opcion destacada" role="tab" aria-selected="true" data-panel="antesyahora">
       <span class="ico">💍</span><div><b>Antes y ahora <span class="nuevo">Nuevo</span></b><small>Bodas de plata, de oro, aniversarios: del día de la boda a hoy</small></div>
+    </button>
+    <button class="opcion destacada" role="tab" aria-selected="false" data-panel="personajes">
+      <span class="ico">👑</span><div><b>Con los Reyes o Papá Noel <span class="nuevo">Nuevo</span></b><small>Tu foto con los Reyes Magos, Papá Noel, el Cartero Real u Olentzero</small></div>
     </button>
     <button class="opcion" role="tab" aria-selected="false" data-panel="antigua">
       <span class="ico">🕯️</span><b>Anima una foto antigua</b><small>Restaura y dale movimiento</small>
@@ -193,6 +196,49 @@
 
       <button class="boton" id="btn-antesyahora" disabled>💍 Crear nuestro vídeo</button>
       <p class="coste">Tarda entre 2 y 4 minutos. Deja esta pestaña abierta y a la vista mientras tanto.</p>
+    </section>
+
+    <!-- PERSONAJES -->
+    <section class="panel" id="panel-personajes" hidden>
+      <h2>Con los Reyes o Papá Noel</h2>
+      <p class="intro">Sube una foto tuya, de los niños o de toda la familia y aparecéis con el personaje que elijas. Con vuestra felicitación escrita y, si queréis, con movimiento.</p>
+
+      <div class="fotos">
+        <label class="zona una" data-zona="personajes">
+          <input type="file" accept="image/*">
+          <div class="ico">👨‍👩‍👧</div><b>Toca para subir vuestra foto</b><span>De frente y con buena luz</span>
+        </label>
+      </div>
+
+      <div class="grupo">
+        <label class="tit">¿Con quién?</label>
+        <div class="chips" id="pj-personaje">
+          <button class="chip" data-v="reyes" data-felicitacion="¡Felices Reyes!" aria-pressed="true">👑 Reyes Magos</button>
+          <button class="chip" data-v="papanoel" data-felicitacion="¡Feliz Navidad!" aria-pressed="false">🎅 Papá Noel</button>
+          <button class="chip" data-v="cartero" data-felicitacion="¡Feliz Navidad!" aria-pressed="false">📮 Cartero Real</button>
+          <button class="chip" data-v="olentzero" data-felicitacion="Eguberri on!" aria-pressed="false">🔥 Olentzero</button>
+        </div>
+      </div>
+      <div class="grupo">
+        <label class="tit">Estilo</label>
+        <div class="chips" id="pj-estilo">
+          <button class="chip" data-v="real" aria-pressed="true">📸 Foto real</button>
+          <button class="chip" data-v="dibujo3d" aria-pressed="false">✨ Dibujo 3D, tipo película</button>
+        </div>
+      </div>
+
+      <div class="dos-campos" style="margin-top:16px">
+        <label class="campo"><span>Felicitación</span><input id="pj-felicitacion" maxlength="30" value="¡Felices Reyes!"></label>
+        <label class="campo"><span>Firma <small style="font-weight:400">(opcional)</small></span><input id="pj-firma" maxlength="30" placeholder="Familia Sánchez"></label>
+      </div>
+
+      <div class="consentimiento">
+        <label class="check" style="margin:0"><input type="checkbox" class="acepto">
+          <span>Tengo derecho a usar esta foto (es mía, de mi familia o tengo permiso) y entiendo que el resultado es una <b>recreación con IA</b>.</span></label>
+      </div>
+
+      <button class="boton" id="btn-personajes" disabled>🎁 Crear nuestra foto</button>
+      <p class="coste">Tarda unos 20 segundos. Después podrás darle movimiento.</p>
     </section>
 
     <!-- FOTO ANTIGUA -->
@@ -289,7 +335,7 @@
 })();
 
 /* ---------- Estado ---------- */
-const estado = { antigua: null, persona: null, mascota: null, antes: null, ahora: null, escena: "arbol", ocupado: false };
+const estado = { antigua: null, persona: null, mascota: null, antes: null, ahora: null, personajes: null, personaje: "reyes", estilo: "real", escena: "arbol", ocupado: false };
 const ANIO_ACTUAL = new Date().getFullYear();
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -354,6 +400,7 @@ function comprobar() {
   const ok = id => $(`#panel-${id} .acepto`).checked;
   $("#btn-antigua").disabled = estado.ocupado || !(estado.antigua && ok("antigua"));
   $("#btn-mascota").disabled = estado.ocupado || !(estado.persona && estado.mascota && ok("mascota"));
+  $("#btn-personajes").disabled = estado.ocupado || !(estado.personajes && ok("personajes"));
   $("#btn-antesyahora").disabled = estado.ocupado || !(estado.antes && estado.ahora && datosTitulo() && ok("antesyahora"));
 }
 
@@ -394,6 +441,7 @@ const MENSAJES = {
   restaurar: ["Quitando el polvo de los años…", "Arreglando arañazos…", "Devolviendo el brillo…"],
   video: ["Despertando el recuerdo…", "Encendiendo las velas…", "Dando el primer parpadeo…", "Ya casi, con calma…", "Los buenos recuerdos no se hacen con prisa…"],
   antesyahora: ["Pasando las hojas del álbum…", "Contando aniversarios…", "Juntando el antes y el ahora…", "Los mejores años no tienen prisa…"],
+  personajes: ["Avisando a Sus Majestades…", "Cepillando las barbas…", "Envolviendo los regalos…", "Buscando el mejor sitio para la foto…"],
   mascota: ["Colgando las luces del árbol…", "Peinando a tu mascota…", "Buscando la mejor luz…", "Sonriendo para la foto…"]
 };
 
@@ -506,21 +554,160 @@ function cajaDeMusica(ac, destino, duracion) {
   salida.gain.linearRampToValueAtTime(0.0001, t0 + duracion);
 }
 
-/* ---------- Montaje: vídeo + letras + música, grabado en el navegador ---------- */
-async function componer(urlVideo, d, ac, alAvanzar) {
-  await document.fonts.ready;
-  const blobUrl = URL.createObjectURL(await (await fetch(urlVideo)).blob());
+/* ---------- Montaje: vídeo + letras + música ---------- */
+// d = { titulo, subtitulo, nombres, pie, final, musica, intro, outro }
+function pintarCapas(x, W, H, d, t, tFinal) {
+  const s = W / 1080;
+  const suave = (a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  function texto(str, y, tam, { fuente = "Fraunces", peso = 600, estilo = "normal", color = "#fff", alpha = 1 } = {}) {
+    x.save(); x.globalAlpha = alpha; x.font = `${estilo} ${peso} ${tam * s}px "${fuente}", serif`;
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = color;
+    x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 18 * s; x.shadowOffsetY = 2 * s;
+    x.fillText(str, W / 2, y, W * 0.9); x.restore();
+  }
+  const arriba = d.titulo || d.subtitulo || d.nombres, abajo = d.pie || d.final;
+  if (arriba) {
+    const g = x.createLinearGradient(0, 0, 0, H * 0.38);
+    g.addColorStop(0, "rgba(10,18,14,.78)"); g.addColorStop(1, "rgba(10,18,14,0)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H * 0.38);
+  }
+  if (abajo) {
+    const g = x.createLinearGradient(0, H * 0.62, 0, H);
+    g.addColorStop(0, "rgba(10,18,14,0)"); g.addColorStop(1, "rgba(10,18,14,.8)");
+    x.fillStyle = g; x.fillRect(0, H * 0.62, W, H * 0.38);
+  }
+  let y = H * 0.085;
+  if (d.titulo) { texto(d.titulo, y, 112, { color: "#e3c27a", alpha: suave(0.2, 1.2) }); y += H * 0.075; }
+  if (d.subtitulo) { texto(d.subtitulo, y, 58, { alpha: suave(0.5, 1.5) }); y += H * 0.055; }
+  if (d.nombres) texto(d.nombres, y, 48, { estilo: "italic", peso: 400, color: "#efe6d4", alpha: suave(0.8, 1.8) });
+  if (d.pie) texto(d.pie, H * 0.9, 44, { fuente: "DM Sans", peso: 500, color: "#efe6d4", alpha: suave(0.3, 1.3) });
+  if (d.final) texto(d.final, H * 0.82, 86, { alpha: tFinal == null ? 1 : suave(tFinal, tFinal + 1) });
+  // etiqueta obligatoria
+  x.save(); x.font = `600 ${22 * s}px "DM Sans", sans-serif`;
+  const et = "Recreación con IA", pw = x.measureText(et).width + 28 * s, ph = 40 * s;
+  x.fillStyle = "rgba(19,33,26,.7)"; x.beginPath(); x.roundRect(20 * s, H - ph - 20 * s, pw, ph, ph / 2); x.fill();
+  x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(et, 34 * s, H - ph / 2 - 20 * s); x.restore();
+}
+
+async function cargarVideo(url) {
+  const blobUrl = URL.createObjectURL(await (await fetch(url)).blob());
   const v = document.createElement("video");
   v.src = blobUrl; v.muted = true; v.playsInline = true; v.preload = "auto";
   await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = () => ko(new Error("No se pudo cargar el vídeo")); });
+  return v;
+}
+const buscar = (v, t) => new Promise(ok => {
+  let hecho = false; const h = () => { if (hecho) return; hecho = true; v.removeEventListener("seeked", h); ok(); };
+  v.addEventListener("seeked", h); v.currentTime = t; setTimeout(h, 1500);
+});
 
+// Foto con letras (para descargar/compartir)
+async function componerImagen(url, d) {
+  await document.fonts.ready;
+  const bmp = await createImageBitmap(await (await fetch(url)).blob());
+  const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+  const x = cv.getContext("2d"); x.drawImage(bmp, 0, 0);
+  pintarCapas(x, cv.width, cv.height, d, 99, null);
+  const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.92));
+  const archivo = new File([blob], "navidad-con-los-tuyos.jpg", { type: "image/jpeg" });
+  return { url: URL.createObjectURL(archivo), tipo: "imagen", archivo };
+}
+
+async function componer(urlVideo, d, ac, alAvanzar) {
+  await document.fonts.ready;
+  try {
+    return await componerMP4(urlVideo, d, alAvanzar);
+  } catch (e) {
+    console.warn("Montaje MP4 no disponible, uso el grabador:", e);
+    return await componerGrabando(urlVideo, d, ac, alAvanzar);
+  }
+}
+
+// Método principal: MP4 estándar fotograma a fotograma (duración correcta, se comparte entero)
+async function componerMP4(urlVideo, d, alAvanzar) {
+  if (!window.VideoEncoder || !window.VideoFrame) throw new Error("Sin WebCodecs");
+  const { Muxer, ArrayBufferTarget } = await import("./mp4-muxer.mjs");
+  const v = await cargarVideo(urlVideo);
+  const W = v.videoWidth & ~1, H = v.videoHeight & ~1, FPS = 30;
+  const INTRO = d.intro ?? 1.8, OUTRO = d.outro ?? 2.8, DUR = v.duration || 5, TOTAL = INTRO + DUR + OUTRO;
+
+  let codec = null;
+  for (const c of ["avc1.640028", "avc1.4d0028", "avc1.42e028"]) {
+    try { if ((await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: 6e6, framerate: FPS })).supported) { codec = c; break; } } catch {}
+  }
+  if (!codec) throw new Error("Sin H.264");
+  const SR = 48000, conAudio = !!d.musica;
+  let audio = null; // AAC (lo ideal para WhatsApp) y, si no hay, Opus
+  if (conAudio) {
+    if (!window.AudioEncoder) throw new Error("Sin AudioEncoder");
+    for (const [cw, cm] of [["mp4a.40.2", "aac"], ["opus", "opus"]]) {
+      const ok = await AudioEncoder.isConfigSupported({ codec: cw, sampleRate: SR, numberOfChannels: 2, bitrate: 128000 }).catch(() => ({}));
+      if (ok.supported) { audio = { cw, cm }; break; }
+    }
+    if (!audio) throw new Error("Sin codificador de audio");
+  }
+
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({
+    target, fastStart: "in-memory", firstTimestampBehavior: "offset",
+    video: { codec: "avc", width: W, height: H, frameRate: FPS },
+    ...(conAudio ? { audio: { codec: audio.cm, numberOfChannels: 2, sampleRate: SR } } : {})
+  });
+  let fallo = null;
+  const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => fallo = e });
+  venc.configure({ codec, width: W, height: H, bitrate: 6e6, framerate: FPS, avc: { format: "avc" } });
+
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  const N = Math.round(TOTAL * FPS);
+  let ultimo = -1;
+  for (let i = 0; i < N; i++) {
+    if (fallo) throw fallo;
+    const t = i / FPS;
+    const vt = Math.min(Math.max(t - INTRO, 0), Math.max(DUR - 0.05, 0));
+    if (Math.abs(vt - ultimo) > 0.001) { await buscar(v, vt); ultimo = vt; }
+    x.drawImage(v, 0, 0, W, H);
+    pintarCapas(x, W, H, d, t, INTRO + DUR);
+    const f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    venc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
+    while (venc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 4));
+    alAvanzar && alAvanzar(0.95 * (i + 1) / N);
+  }
+  await venc.flush(); venc.close();
+  if (fallo) throw fallo;
+
+  if (conAudio) {
+    const oac = new OfflineAudioContext(2, Math.ceil(SR * TOTAL), SR);
+    cajaDeMusica(oac, oac.destination, TOTAL);
+    const buf = await oac.startRendering();
+    const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => fallo = e });
+    aenc.configure({ codec: audio.cw, sampleRate: SR, numberOfChannels: 2, bitrate: 128000 });
+    const L = buf.getChannelData(0), R = buf.getChannelData(1);
+    for (let o = 0; o < buf.length; o += 1024) {
+      const n = Math.min(1024, buf.length - o), data = new Float32Array(n * 2);
+      data.set(L.subarray(o, o + n), 0); data.set(R.subarray(o, o + n), n);
+      const ad = new AudioData({ format: "f32-planar", sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(o / SR * 1e6), data });
+      aenc.encode(ad); ad.close();
+    }
+    await aenc.flush(); aenc.close();
+    if (fallo) throw fallo;
+  }
+  muxer.finalize();
+  URL.revokeObjectURL(v.src);
+  alAvanzar && alAvanzar(1);
+  const archivo = new File([target.buffer], "navidad-con-los-tuyos.mp4", { type: "video/mp4" });
+  return { url: URL.createObjectURL(archivo), tipo: "video", archivo };
+}
+
+// Plan B para navegadores antiguos: grabación en tiempo real
+async function componerGrabando(urlVideo, d, ac, alAvanzar) {
+  const v = await cargarVideo(urlVideo);
   const W = v.videoWidth, H = v.videoHeight;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
-  const INTRO = 1.8, OUTRO = 2.8, DUR = v.duration || 5, TOTAL = INTRO + DUR + OUTRO;
-
+  const INTRO = d.intro ?? 1.8, OUTRO = d.outro ?? 2.8, DUR = v.duration || 5, TOTAL = INTRO + DUR + OUTRO;
   const stream = cv.captureStream(30);
-  if (ac) {
+  if (ac && d.musica) {
     const dest = ac.createMediaStreamDestination();
     cajaDeMusica(ac, dest, TOTAL);
     stream.addTrack(dest.stream.getAudioTracks()[0]);
@@ -531,42 +718,7 @@ async function componer(urlVideo, d, ac, alAvanzar) {
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
   const trozos = []; rec.ondataavailable = e => e.data.size && trozos.push(e.data);
   const fin = new Promise(ok => rec.onstop = ok);
-
-  const s = W / 1080; // escala de letras
-  const suave = (a, b, t) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-  function texto(str, y, tam, { fuente = "Fraunces", peso = 600, estilo = "normal", color = "#fff", alpha = 1 } = {}) {
-    x.save(); x.globalAlpha = alpha; x.font = `${estilo} ${peso} ${tam * s}px "${fuente}", serif`;
-    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = color;
-    x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 18 * s; x.shadowOffsetY = 2 * s;
-    x.fillText(str, W / 2, y, W * 0.9); x.restore();
-  }
-  function capas(t) {
-    // degradados para que se lean las letras
-    let g = x.createLinearGradient(0, 0, 0, H * 0.38);
-    g.addColorStop(0, "rgba(10,18,14,.78)"); g.addColorStop(1, "rgba(10,18,14,0)");
-    x.fillStyle = g; x.fillRect(0, 0, W, H * 0.38);
-    g = x.createLinearGradient(0, H * 0.62, 0, H);
-    g.addColorStop(0, "rgba(10,18,14,0)"); g.addColorStop(1, "rgba(10,18,14,.8)");
-    x.fillStyle = g; x.fillRect(0, H * 0.62, W, H * 0.38);
-
-    const a1 = suave(0.2, 1.2, t);
-    texto(`${d.anios} años`, H * 0.085, 118, { color: "#e3c27a", alpha: a1 });
-    texto(d.ocasion, H * 0.16, 58, { alpha: suave(0.5, 1.5, t) });
-    if (d.nombres) texto(d.nombres, H * 0.215, 48, { estilo: "italic", peso: 400, color: "#efe6d4", alpha: suave(0.8, 1.8, t) });
-
-    texto(`${d.anio}  ·  ${ANIO_ACTUAL}`, H * 0.9, 44, { fuente: "DM Sans", peso: 500, color: "#efe6d4", alpha: suave(0.3, 1.3, t) });
-    const tf = INTRO + DUR;
-    if (d.mensaje) texto(d.mensaje, H * 0.82, 86, { alpha: suave(tf, tf + 1, t) });
-
-    // etiqueta obligatoria
-    x.save(); x.font = `600 ${22 * s}px "DM Sans", sans-serif`;
-    const et = "Recreación con IA", pw = x.measureText(et).width + 28 * s, ph = 40 * s;
-    x.fillStyle = "rgba(19,33,26,.7)"; x.beginPath(); x.roundRect(20 * s, H - ph - 20 * s, pw, ph, ph / 2); x.fill();
-    x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(et, 34 * s, H - ph / 2 - 20 * s); x.restore();
-  }
-
-  v.currentTime = 0;
-  await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 400); });
+  await buscar(v, 0);
   rec.start(250);
   const inicio = performance.now();
   let lanzado = false;
@@ -575,16 +727,16 @@ async function componer(urlVideo, d, ac, alAvanzar) {
       const t = (performance.now() - inicio) / 1000;
       if (t >= INTRO && !lanzado) { lanzado = true; v.play().catch(() => {}); }
       x.drawImage(v, 0, 0, W, H);
-      capas(t);
+      pintarCapas(x, W, H, d, t, INTRO + DUR);
       alAvanzar && alAvanzar(Math.min(1, t / TOTAL));
       if (t >= TOTAL) return ok();
       requestAnimationFrame(cuadro);
     })();
   });
   rec.stop(); await fin;
-  URL.revokeObjectURL(blobUrl);
+  URL.revokeObjectURL(v.src);
   const ext = mime.includes("mp4") ? "mp4" : "webm";
-  const archivo = new File(trozos, `antes-y-ahora.${ext}`, { type: mime.split(";")[0] });
+  const archivo = new File(trozos, `navidad-con-los-tuyos.${ext}`, { type: mime.split(";")[0] });
   return { url: URL.createObjectURL(archivo), tipo: "video", archivo };
 }
 
@@ -607,7 +759,8 @@ $("#btn-antesyahora").addEventListener("click", async () => {
     bruto = await generar({ tipo: "antesyahora", antes, ahora: estado.ahora }, MENSAJES.antesyahora, `Paso ${total - 1} de ${total} · Pasando los años (1–3 min)`);
 
     res.innerHTML = `<div class="esperando"><div class="vela"></div><p class="paso">Paso ${total} de ${total} · Poniendo letras y música</p><p class="msg">Montando vuestro vídeo…</p><p class="tiempo">0 %</p></div>`;
-    const final = await componer(bruto.url, d, ac, p => { const e = $(".tiempo", res); if (e) e.textContent = Math.round(p * 100) + " %"; });
+    const plantilla = { titulo: `${d.anios} años`, subtitulo: d.ocasion, nombres: d.nombres, pie: `${d.anio}  ·  ${ANIO_ACTUAL}`, final: d.mensaje, musica: !!ac };
+    const final = await componer(bruto.url, plantilla, ac, p => { const e = $(".tiempo", res); if (e) e.textContent = Math.round(p * 100) + " %"; });
     mostrarResultado(final, `<button class="boton sec" id="ver-bruto">🎞️ Descargar también sin letras</button>`);
     $("#ver-bruto").onclick = () => descargar(bruto);
   } catch (e) {
@@ -617,6 +770,58 @@ $("#btn-antesyahora").addEventListener("click", async () => {
     } else mostrarError(e);
   }
   if (ac) setTimeout(() => ac.close().catch(() => {}), 1000);
+  ocupado(false);
+});
+
+/* ---------- Vídeo listo para compartir (MP4 estándar + etiqueta) ---------- */
+async function pulir(bruto, plantilla = { intro: 0, outro: 0.4 }, ac = null, paso = "") {
+  res.innerHTML = `<div class="esperando"><div class="vela"></div>${paso ? `<p class="paso">${paso}</p>` : ""}<p class="msg">Preparando el vídeo para compartir…</p><p class="tiempo">0 %</p></div>`;
+  try {
+    return await componer(bruto.url, plantilla, ac, p => { const e = $(".tiempo", res); if (e) e.textContent = Math.round(p * 100) + " %"; });
+  } catch (e) { console.warn(e); return bruto; }
+}
+
+/* ---------- Flujo: personajes ---------- */
+let felicitacionTocada = false;
+$("#pj-felicitacion").addEventListener("input", () => felicitacionTocada = true);
+$$("#pj-personaje .chip").forEach(ch => ch.addEventListener("click", () => {
+  $$("#pj-personaje .chip").forEach(o => o.setAttribute("aria-pressed", o === ch));
+  estado.personaje = ch.dataset.v;
+  if (!felicitacionTocada) $("#pj-felicitacion").value = ch.dataset.felicitacion;
+}));
+$$("#pj-estilo .chip").forEach(ch => ch.addEventListener("click", () => {
+  $$("#pj-estilo .chip").forEach(o => o.setAttribute("aria-pressed", o === ch));
+  estado.estilo = ch.dataset.v;
+}));
+
+$("#btn-personajes").addEventListener("click", async () => {
+  ocupado(true);
+  const plantilla = { titulo: $("#pj-felicitacion").value.trim(), nombres: $("#pj-firma").value.trim() };
+  try {
+    const bruta = await generar({ tipo: "personajes", foto: estado.personajes, personaje: estado.personaje, estilo: estado.estilo }, MENSAJES.personajes);
+    let foto = bruta;
+    try { foto = await componerImagen(bruta.url, plantilla); } catch (e) { console.warn(e); }
+    const verFoto = () => {
+      mostrarResultado(foto, `<button class="boton" id="animar-pj">✨ Darle movimiento</button>
+        <label class="check" style="justify-content:center"><input type="checkbox" id="pj-musica" checked><span>Con música de caja de música</span></label>
+        <p class="coste">Vídeo de unos 8 segundos · tarda 1–3 minutos</p>`);
+      $("#animar-pj").onclick = async () => {
+        let ac = null;
+        const musica = $("#pj-musica").checked;
+        if (musica) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
+        ocupado(true);
+        try {
+          const v = await generar({ tipo: "animar", foto: bruta.url, origen: "navidad" }, MENSAJES.video, "Dándole movimiento (1–3 min)");
+          const final = await pulir(v, { ...plantilla, musica, intro: 1.2, outro: 1.8 }, ac);
+          mostrarResultado(final, `<button class="boton sec" id="ver-foto-pj">🖼️ Ver la foto</button>`);
+          $("#ver-foto-pj").onclick = verFoto;
+        } catch (e) { mostrarError(e); }
+        if (ac) setTimeout(() => ac.close().catch(() => {}), 1000);
+        ocupado(false);
+      };
+    };
+    verFoto();
+  } catch (e) { mostrarError(e); }
   ocupado(false);
 });
 
@@ -631,7 +836,8 @@ $("#btn-antigua").addEventListener("click", async () => {
       foto = r1.url;
     }
     const r2 = await generar({ tipo: "animar", foto, origen: "antigua" }, MENSAJES.video, restaurar ? "Paso 2 de 2 · Dándole movimiento (1–3 min)" : "Dándole movimiento (1–3 min)");
-    mostrarResultado(r2, restaurar ? `<button class="boton sec" id="ver-restaurada">🖼️ Ver también la foto restaurada</button>` : "");
+    const final = await pulir(r2);
+    mostrarResultado(final, restaurar ? `<button class="boton sec" id="ver-restaurada">🖼️ Ver también la foto restaurada</button>` : "");
     if (restaurar) $("#ver-restaurada").onclick = () => mostrarResultado({ url: foto, tipo: "imagen" });
   } catch (e) { mostrarError(e); }
   ocupado(false);
@@ -647,7 +853,8 @@ $("#btn-mascota").addEventListener("click", async () => {
       ocupado(true);
       try {
         const v = await generar({ tipo: "animar", foto: r.url, origen: "mascota" }, MENSAJES.video, "Dándole movimiento (1–3 min)");
-        mostrarResultado(v, `<button class="boton sec" id="ver-foto">🖼️ Ver la foto</button>`);
+        const final = await pulir(v);
+        mostrarResultado(final, `<button class="boton sec" id="ver-foto">🖼️ Ver la foto</button>`);
         $("#ver-foto").onclick = () => mostrarResultado(r);
       } catch (e) { mostrarError(e); }
       ocupado(false);
