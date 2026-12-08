@@ -107,6 +107,31 @@
   .error{background:#fbe9e7;border:1px solid #e5b5ae;color:#7a2620;padding:14px;border-radius:12px;font-size:15px}
   .paso{font-size:13px;color:var(--gris);text-align:center;margin:14px 0 6px}
 
+  .saldo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:9px 14px;font-size:14px;margin-bottom:18px}
+  .saldo[hidden]{display:none}
+  .enlace{all:unset;cursor:pointer;color:var(--granate);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+  .ok{background:#e9f4ea;border:1px solid #b5d6b8;color:#1f5a27;padding:14px;border-radius:12px;font-size:15px}
+  .velo{position:fixed;inset:0;z-index:50;background:rgba(10,18,14,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px;backdrop-filter:blur(3px)}
+  .velo[hidden]{display:none}
+  .ventana{position:relative;background:var(--papel);border-radius:22px;padding:24px 18px 18px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  @media (min-width:600px){.velo{align-items:center}}
+  .ventana h3{font-family:"Fraunces",serif;font-size:24px;margin:0 0 6px}
+  .ventana p{margin:0 0 12px;color:var(--gris)}
+  .cerrar{all:unset;cursor:pointer;position:absolute;top:12px;right:14px;font-size:18px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+  .cerrar:hover{background:rgba(0,0,0,.06)}
+  .planes{display:grid;gap:10px;margin:14px 0}
+  .plan{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"precio nombre" "precio desc";column-gap:14px;align-items:center;background:#fff;border:2px solid var(--borde);border-radius:14px;padding:12px 14px;cursor:pointer}
+  .plan input{position:absolute;opacity:0}
+  .plan:has(input:checked){border-color:var(--granate);box-shadow:0 0 0 3px rgba(140,42,42,.12)}
+  .plan:has(input:disabled){opacity:.4;cursor:not-allowed}
+  .p-precio{grid-area:precio;font-family:"Fraunces",serif;font-size:28px;font-weight:600;color:var(--granate);min-width:58px;text-align:center}
+  .p-nombre{grid-area:nombre;font-weight:700}
+  .p-desc{grid-area:desc;font-size:13px;color:var(--gris)}
+  .etq{position:absolute;top:-10px;right:12px;background:var(--oro);color:var(--noche);font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px}
+  .legal h4{font-family:"Fraunces",serif;font-size:17px;margin:16px 0 4px}
+  .legal p,.legal li{font-size:14px;color:var(--tinta)}
+  .legal ul{padding-left:18px;margin:0 0 10px}
+  footer a{color:#d8cfbe}
   footer{color:#a89f8e;font-size:13px;text-align:center;padding:28px 10px 0;max-width:560px;margin:0 auto}
   footer b{color:#d8cfbe}
   footer p{margin:0 0 10px}
@@ -152,6 +177,7 @@
   </nav>
 
   <main class="tarjeta">
+    <div class="saldo" id="saldo" hidden></div>
 
     <!-- ANTES Y AHORA -->
     <section class="panel" id="panel-antesyahora">
@@ -195,7 +221,7 @@
       </div>
 
       <button class="boton" id="btn-antesyahora" disabled>💍 Crear nuestro vídeo</button>
-      <p class="coste">Tarda entre 2 y 4 minutos. Deja esta pestaña abierta y a la vista mientras tanto.</p>
+      <p class="coste">Vídeo: 2 € (con letras, música y la restauración incluida) · tarda entre 2 y 4 minutos.</p>
     </section>
 
     <!-- PERSONAJES -->
@@ -238,7 +264,7 @@
       </div>
 
       <button class="boton" id="btn-personajes" disabled>🎁 Crear nuestra foto</button>
-      <p class="coste">Tarda unos 20 segundos. Después podrás darle movimiento.</p>
+      <p class="coste">1 foto gratis al día; después, 1 € · tarda unos 20 segundos. Darle movimiento: 2 €.</p>
     </section>
 
     <!-- FOTO ANTIGUA -->
@@ -266,7 +292,7 @@
       </div>
 
       <button class="boton" id="btn-antigua" disabled>✨ Darle vida</button>
-      <p class="coste">Tarda entre 1 y 3 minutos. Vídeo de 5 segundos, sin sonido.</p>
+      <p class="coste">Vídeo: 2 € (restauración incluida) · tarda entre 1 y 3 minutos.</p>
     </section>
 
     <!-- MASCOTA -->
@@ -302,21 +328,50 @@
       </div>
 
       <button class="boton" id="btn-mascota" disabled>🎁 Crear nuestra foto</button>
-      <p class="coste">Tarda unos 20 segundos.</p>
+      <p class="coste">1 foto gratis al día; después, 1 € · tarda unos 20 segundos.</p>
     </section>
 
     <!-- RESULTADO -->
     <section id="resultado" hidden></section>
   </main>
 
+  <div class="velo" id="pago" hidden role="dialog" aria-modal="true" aria-labelledby="pago-tit">
+    <div class="ventana">
+      <button class="cerrar" data-cerrar aria-label="Cerrar">✕</button>
+      <h3 id="pago-tit">Un pequeño empujón 🎁</h3>
+      <p id="pago-motivo"></p>
+      <div class="planes">
+        <label class="plan"><input type="radio" name="plan" value="foto"><span class="p-precio">1 €</span><span class="p-nombre">1 foto</span><span class="p-desc">En alta calidad, con tu felicitación</span></label>
+        <label class="plan"><input type="radio" name="plan" value="video"><span class="p-precio">2 €</span><span class="p-nombre">1 vídeo</span><span class="p-desc">Con letras, música y su foto incluida</span></label>
+        <label class="plan"><input type="radio" name="plan" value="pack"><span class="etq">Para toda la familia</span><span class="p-precio">5 €</span><span class="p-nombre">3 vídeos</span><span class="p-desc">Con sus fotos incluidas · ahorras 1 €</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="pago-acepto"><span>Quiero que se genere al momento y acepto que, al ser contenido digital, pierdo el derecho de desistimiento cuando empiece a generarse. <small>Si la IA falla, el crédito se te devuelve automáticamente.</small></span></label>
+      <button class="boton" id="pago-ir" disabled>Pagar con tarjeta</button>
+      <p class="coste">Pago seguro con Stripe. Esta web no ve ni guarda tu tarjeta. Lo que hayas subido te estará esperando al volver.</p>
+    </div>
+  </div>
+
+  <div class="velo" id="legal" hidden role="dialog" aria-modal="true">
+    <div class="ventana legal">
+      <button class="cerrar" data-cerrar aria-label="Cerrar">✕</button>
+      <h3>Aviso legal y condiciones</h3>
+      <div id="legal-texto"></div>
+    </div>
+  </div>
+
   <footer>
     <p><b>Tus fotos no se guardan en esta web.</b> Se envían al servicio de IA solo para crear el resultado.</p>
     <p>No subas fotos de famosos ni de otras personas sin su permiso. Todo lo que se genera aquí es una recreación con IA y así lo indicamos.</p>
+    <p><a href="#" id="abrir-legal">Aviso legal, precios y privacidad</a></p>
     <p>Hecho con cariño en Alcorcón ✦ 2026</p>
   </footer>
 </div>
 
 <script>
+/* ========== RELLENA AQUÍ TUS DATOS (obligatorio si cobras, por la LSSI) ========== */
+const TITULAR = { nombre: "[TU NOMBRE Y APELLIDOS]", nif: "[TU NIF]", email: "[TU EMAIL DE CONTACTO]" };
+/* ================================================================================ */
+
 /* ---------- Nieve ---------- */
 (() => {
   const c = document.getElementById("nieve"), x = c.getContext("2d");
@@ -374,6 +429,12 @@ async function comprimir(file, max = 1280, ratio = null) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+function pintarZona(z, data) {
+  $$("img, .cambiar", z).forEach(e => e.remove());
+  const img = new Image(); img.src = data; img.alt = "";
+  const t = document.createElement("span"); t.className = "cambiar"; t.textContent = "Cambiar";
+  z.append(img, t); z.classList.add("con-foto");
+}
 $$(".zona").forEach(z => {
   const input = $("input", z);
   const cargar = async file => {
@@ -382,10 +443,7 @@ $$(".zona").forEach(z => {
       const ratio = ["antes", "ahora"].includes(z.dataset.zona) ? 3 / 4 : null;
       const data = await comprimir(file, 1280, ratio);
       estado[z.dataset.zona] = data;
-      $$("img, .cambiar", z).forEach(e => e.remove());
-      const img = new Image(); img.src = data; img.alt = "";
-      const t = document.createElement("span"); t.className = "cambiar"; t.textContent = "Cambiar";
-      z.append(img, t); z.classList.add("con-foto");
+      pintarZona(z, data);
       comprobar();
     } catch { alert("No hemos podido leer esa imagen. Prueba con otra (JPG o PNG)."); }
   };
@@ -430,9 +488,26 @@ $("#colorear").addEventListener("change", e => { if (e.target.checked) $("#resta
 $("#restaurar").addEventListener("change", e => { if (!e.target.checked) $("#colorear").checked = false; });
 
 /* ---------- API ---------- */
+// Modo dueño: entra una vez con ?clave=TU_CLAVE y el navegador la recuerda (con ?clave=salir se borra)
+(() => {
+  const c = new URLSearchParams(location.search).get("clave");
+  if (!c) return;
+  try { c === "salir" ? localStorage.removeItem("clave") : localStorage.setItem("clave", c); } catch {}
+  const u = new URL(location.href); u.searchParams.delete("clave");
+  history.replaceState(null, "", u.pathname + u.search);
+})();
+function tickets() { try { return JSON.parse(localStorage.getItem("tickets") || "[]"); } catch { return []; } }
+function guardarTicket(id) {
+  const t = tickets().filter(x => x !== id); t.unshift(id);
+  try { localStorage.setItem("tickets", JSON.stringify(t.slice(0, 10))); } catch {}
+}
 async function api(ruta, body) {
-  const r = await fetch("/.netlify/functions/" + ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const headers = { "Content-Type": "application/json" };
+  try { const c = localStorage.getItem("clave"); if (c) headers["x-clave"] = c; } catch {}
+  const t = tickets(); if (t.length) headers["x-tickets"] = t.join(",");
+  const r = await fetch("/.netlify/functions/" + ruta, { method: "POST", headers, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
+  if (r.status === 402 && d.pagar) { const e = new Error(d.error); e.pagar = true; e.clase = d.clase; throw e; }
   if (!r.ok) throw new Error(d.error || "Algo ha fallado. Inténtalo de nuevo.");
   return d;
 }
@@ -474,6 +549,7 @@ function ocupado(si) {
 }
 
 function mostrarError(err) {
+  if (err && err.pagar) { res.hidden = true; res.innerHTML = ""; mostrarPago({ [err.clase]: 1 }); return; }
   res.hidden = false;
   res.innerHTML = `<div class="error">😕 ${err.message}</div>`;
 }
@@ -768,12 +844,120 @@ async function grabarUnaVez(urlVideo, d, ac, alAvanzar) {
   return { url: URL.createObjectURL(archivo), tipo: "video", archivo };
 }
 
+/* ---------- Saldo y pagos ---------- */
+async function actualizarSaldo() {
+  try { estado.saldo = await api("saldo", {}); } catch { estado.saldo = null; }
+  const s = estado.saldo, el = $("#saldo");
+  if (!s || s.sinControl) { el.hidden = true; return s; }
+  el.hidden = false;
+  el.innerHTML = s.dueno ? "<span>👑 Modo dueño: sin límites</span>"
+    : `<span>Te quedan <b>${s.fotos}</b> foto${s.fotos === 1 ? "" : "s"} y <b>${s.videos}</b> vídeo${s.videos === 1 ? "" : "s"}</span><button class="enlace" id="comprar-mas">Comprar más</button>`;
+  const b = $("#comprar-mas"); if (b) b.onclick = () => mostrarPago({});
+  return s;
+}
+
+// ¿Tiene saldo para esto? Si no, abre la ventana de pago (y recuerda dónde estaba)
+async function asegurar(nec, extra = null) {
+  const s = await actualizarSaldo();
+  if (!s || s.sinControl || s.dueno) return true;
+  if (s.fotos >= (nec.fotos || 0) && s.videos >= (nec.videos || 0)) return true;
+  mostrarPago(nec, extra);
+  return false;
+}
+
+let pagoExtra = null;
+function mostrarPago(nec = {}, extra = null) {
+  pagoExtra = extra;
+  const v = $("#pago"), quiereVideo = (nec.videos || 0) > 0;
+  $("#pago-motivo").textContent = quiereVideo
+    ? "Los vídeos cuestan 2 €: lo justo para pagar la IA que los hace. Con la foto que necesiten incluida."
+    : nec.fotos ? "Ya has usado tu foto gratis de hoy. Por 1 € puedes seguir creando ahora mismo."
+    : "Elige lo que necesites:";
+  $$('input[name="plan"]', v).forEach(r => { r.disabled = quiereVideo && r.value === "foto"; r.checked = r.value === (quiereVideo ? "video" : "foto"); });
+  $("#pago-acepto").checked = false; $("#pago-ir").disabled = true;
+  actualizarBotonPago();
+  v.hidden = false;
+}
+function actualizarBotonPago() {
+  const plan = $('input[name="plan"]:checked');
+  const precio = { foto: "1 €", video: "2 €", pack: "5 €" }[plan ? plan.value : "foto"];
+  $("#pago-ir").textContent = `Pagar ${precio} con tarjeta`;
+  $("#pago-ir").disabled = !($("#pago-acepto").checked && plan);
+}
+$$('input[name="plan"]').forEach(r => r.addEventListener("change", actualizarBotonPago));
+$("#pago-acepto").addEventListener("change", actualizarBotonPago);
+$$("[data-cerrar]").forEach(b => b.addEventListener("click", () => b.closest(".velo").hidden = true));
+$$(".velo").forEach(v => v.addEventListener("click", e => { if (e.target === v) v.hidden = true; }));
+$("#pago-ir").addEventListener("click", async () => {
+  const b = $("#pago-ir"); b.disabled = true; b.textContent = "Abriendo el pago…";
+  try {
+    const { url } = await api("pagar", { producto: $('input[name="plan"]:checked').value });
+    guardarEstado(pagoExtra);
+    location.href = url;
+  } catch (e) { b.textContent = e.message; setTimeout(actualizarBotonPago, 3000); }
+});
+
+// Guardar lo que tenía la persona antes de irse a pagar, y recuperarlo al volver
+function guardarEstado(extra) {
+  const panel = $(".opcion[aria-selected=true]")?.dataset.panel;
+  const imgs = {};
+  ["antigua", "persona", "mascota", "antes", "ahora", "personajes"].forEach(k => { if (estado[k]) imgs[k] = estado[k]; });
+  const campos = {};
+  ["ay-nombres", "ay-anio", "ay-mensaje", "pj-felicitacion", "pj-firma"].forEach(id => campos[id] = $("#" + id).value);
+  const checks = {};
+  ["restaurar", "colorear", "ay-restaurar", "ay-musica"].forEach(id => checks[id] = $("#" + id).checked);
+  const d = { panel, imgs, campos, checks, acepto: $$(".acepto").map(c => c.checked),
+    personaje: estado.personaje, estilo: estado.estilo, escena: estado.escena, felicitacionTocada, extra };
+  try { sessionStorage.setItem("pendiente", JSON.stringify(d)); }
+  catch { try { delete d.imgs; sessionStorage.setItem("pendiente", JSON.stringify(d)); } catch {} }
+}
+function restaurarEstado() {
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem("pendiente")); sessionStorage.removeItem("pendiente"); } catch {}
+  if (!d) return null;
+  if (d.panel) $(`.opcion[data-panel="${d.panel}"]`)?.click();
+  $(`#pj-personaje [data-v="${d.personaje}"]`)?.click();
+  $(`#pj-estilo [data-v="${d.estilo}"]`)?.click();
+  $(`#escenas [data-escena="${d.escena}"]`)?.click();
+  felicitacionTocada = !!d.felicitacionTocada;
+  for (const [k, v] of Object.entries(d.imgs || {})) { estado[k] = v; const z = $(`.zona[data-zona="${k}"]`); if (z) pintarZona(z, v); }
+  for (const [id, v] of Object.entries(d.campos || {})) { const e = $("#" + id); if (e) e.value = v; }
+  for (const [id, v] of Object.entries(d.checks || {})) { const e = $("#" + id); if (e) e.checked = v; }
+  $$(".acepto").forEach((c, i) => c.checked = !!(d.acepto || [])[i]);
+  vistaTitulo(); comprobar();
+  return d;
+}
+function aviso(html, clase = "ok") {
+  res.hidden = false;
+  res.innerHTML = `<div class="${clase}">${html}</div>`;
+  setTimeout(() => $("main").scrollIntoView({ behavior: "smooth", block: "start" }), 200);
+}
+
+/* ---------- Aviso legal ---------- */
+$("#abrir-legal").addEventListener("click", e => {
+  e.preventDefault();
+  $("#legal-texto").innerHTML = `
+    <h4>Titular</h4>
+    <p>${TITULAR.nombre} · NIF ${TITULAR.nif} · ${TITULAR.email}</p>
+    <h4>Qué ofrecemos y precios</h4>
+    <ul><li>1 foto gratis al día por persona.</li><li>1 foto: 1 € · 1 vídeo (con su foto incluida): 2 € · Pack de 3 vídeos: 5 €. IVA incluido si procede.</li>
+    <li>Los créditos se guardan en este navegador y no caducan mientras la web esté activa.</li></ul>
+    <h4>Contenido digital y devoluciones</h4>
+    <p>Las fotos y vídeos se generan al momento. Al pagar aceptas que pierdes el derecho de desistimiento cuando empieza la generación. Si la IA falla o rechaza la foto, el crédito se devuelve automáticamente. Para cualquier problema escribe a ${TITULAR.email}.</p>
+    <h4>Normas de uso</h4>
+    <p>Solo puedes subir fotos tuyas, de tu familia o de personas que te hayan dado permiso. No se permiten fotos de famosos ni contenido ofensivo. Todo lo generado es una recreación con IA y así se indica.</p>
+    <h4>Privacidad</h4>
+    <p>Esta web no guarda tus fotos. Se envían a nuestro proveedor de IA (fal.ai) solo para crear el resultado. Los pagos los gestiona Stripe: esta web no ve ni guarda tu tarjeta. Se registra tu IP de forma temporal para aplicar el límite gratuito diario. Puedes ejercer tus derechos de protección de datos escribiendo a ${TITULAR.email}.</p>`;
+  $("#legal").hidden = false;
+});
+
 /* ---------- Flujo: antes y ahora ---------- */
 $("#btn-antesyahora").addEventListener("click", async () => {
   const d = datosTitulo(); if (!d) return;
   // El audio se prepara aquí, con el toque del usuario, o el móvil no lo deja sonar
   let ac = null;
   if ($("#ay-musica").checked) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
+  if (!(await asegurar({ videos: 1, fotos: $("#ay-restaurar").checked ? 1 : 0 }))) { if (ac) ac.close().catch(() => {}); return; }
   ocupado(true);
   let bruto = null;
   try {
@@ -799,6 +983,7 @@ $("#btn-antesyahora").addEventListener("click", async () => {
   }
   if (ac) setTimeout(() => ac.close().catch(() => {}), 1000);
   ocupado(false);
+  actualizarSaldo();
 });
 
 /* ---------- Vídeo listo para compartir (MP4 estándar + etiqueta) ---------- */
@@ -822,39 +1007,48 @@ $$("#pj-estilo .chip").forEach(ch => ch.addEventListener("click", () => {
   estado.estilo = ch.dataset.v;
 }));
 
+async function mostrarFotoPersonajes(bruta, plantilla) {
+  let foto = bruta;
+  try { foto = await componerImagen(bruta.url, plantilla); } catch (e) { console.warn(e); }
+  const verFoto = () => {
+    mostrarResultado(foto, `<button class="boton" id="animar-pj">✨ Darle movimiento · 2 €</button>
+      <label class="check" style="justify-content:center"><input type="checkbox" id="pj-musica" checked><span>Con música de caja de música</span></label>
+      <p class="coste">Vídeo de unos 8 segundos con tu felicitación · tarda 1–3 minutos</p>`);
+    $("#animar-pj").onclick = async () => {
+      let ac = null;
+      const musica = $("#pj-musica").checked;
+      if (musica) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
+      if (!(await asegurar({ videos: 1 }, { flujo: "personajes", bruta, plantilla }))) { if (ac) ac.close().catch(() => {}); return; }
+      ocupado(true);
+      try {
+        const v = await generar({ tipo: "animar", foto: bruta.url, origen: "navidad" }, MENSAJES.video, "Dándole movimiento (1–3 min)");
+        const final = await pulir(v, { ...plantilla, musica, intro: 1.2, outro: 1.8 }, ac);
+        mostrarResultado(final, `<button class="boton sec" id="ver-foto-pj">🖼️ Ver la foto</button>`);
+        $("#ver-foto-pj").onclick = verFoto;
+      } catch (e) { mostrarError(e); }
+      if (ac) setTimeout(() => ac.close().catch(() => {}), 1000);
+      ocupado(false);
+      actualizarSaldo();
+    };
+  };
+  verFoto();
+}
+
 $("#btn-personajes").addEventListener("click", async () => {
+  if (!(await asegurar({ fotos: 1 }))) return;
   ocupado(true);
   const plantilla = { titulo: $("#pj-felicitacion").value.trim(), nombres: $("#pj-firma").value.trim() };
   try {
     const bruta = await generar({ tipo: "personajes", foto: estado.personajes, personaje: estado.personaje, estilo: estado.estilo }, MENSAJES.personajes);
-    let foto = bruta;
-    try { foto = await componerImagen(bruta.url, plantilla); } catch (e) { console.warn(e); }
-    const verFoto = () => {
-      mostrarResultado(foto, `<button class="boton" id="animar-pj">✨ Darle movimiento</button>
-        <label class="check" style="justify-content:center"><input type="checkbox" id="pj-musica" checked><span>Con música de caja de música</span></label>
-        <p class="coste">Vídeo de unos 8 segundos · tarda 1–3 minutos</p>`);
-      $("#animar-pj").onclick = async () => {
-        let ac = null;
-        const musica = $("#pj-musica").checked;
-        if (musica) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
-        ocupado(true);
-        try {
-          const v = await generar({ tipo: "animar", foto: bruta.url, origen: "navidad" }, MENSAJES.video, "Dándole movimiento (1–3 min)");
-          const final = await pulir(v, { ...plantilla, musica, intro: 1.2, outro: 1.8 }, ac);
-          mostrarResultado(final, `<button class="boton sec" id="ver-foto-pj">🖼️ Ver la foto</button>`);
-          $("#ver-foto-pj").onclick = verFoto;
-        } catch (e) { mostrarError(e); }
-        if (ac) setTimeout(() => ac.close().catch(() => {}), 1000);
-        ocupado(false);
-      };
-    };
-    verFoto();
+    await mostrarFotoPersonajes(bruta, plantilla);
   } catch (e) { mostrarError(e); }
   ocupado(false);
+  actualizarSaldo();
 });
 
 /* ---------- Flujo: foto antigua ---------- */
 $("#btn-antigua").addEventListener("click", async () => {
+  if (!(await asegurar({ videos: 1, fotos: $("#restaurar").checked ? 1 : 0 }))) return;
   ocupado(true);
   try {
     let foto = estado.antigua;
@@ -869,27 +1063,54 @@ $("#btn-antigua").addEventListener("click", async () => {
     if (restaurar) $("#ver-restaurada").onclick = () => mostrarResultado({ url: foto, tipo: "imagen" });
   } catch (e) { mostrarError(e); }
   ocupado(false);
+  actualizarSaldo();
 });
 
 /* ---------- Flujo: mascota ---------- */
+function mostrarFotoMascota(r) {
+  mostrarResultado(r, `<button class="boton" id="animar-mascota">✨ Darle movimiento · 2 €</button><p class="coste">Vídeo de 5 segundos · tarda 1–3 minutos</p>`);
+  $("#animar-mascota").onclick = async () => {
+    if (!(await asegurar({ videos: 1 }, { flujo: "mascota", r: { url: r.url, tipo: r.tipo } }))) return;
+    ocupado(true);
+    try {
+      const v = await generar({ tipo: "animar", foto: r.url, origen: "mascota" }, MENSAJES.video, "Dándole movimiento (1–3 min)");
+      const final = await pulir(v);
+      mostrarResultado(final, `<button class="boton sec" id="ver-foto">🖼️ Ver la foto</button>`);
+      $("#ver-foto").onclick = () => mostrarFotoMascota(r);
+    } catch (e) { mostrarError(e); }
+    ocupado(false);
+    actualizarSaldo();
+  };
+}
 $("#btn-mascota").addEventListener("click", async () => {
+  if (!(await asegurar({ fotos: 1 }))) return;
   ocupado(true);
   try {
     const r = await generar({ tipo: "mascota", persona: estado.persona, mascota: estado.mascota, escena: estado.escena }, MENSAJES.mascota);
-    mostrarResultado(r, `<button class="boton" id="animar-mascota">✨ Darle movimiento</button><p class="coste">Vídeo de 5 segundos · tarda 1–3 minutos</p>`);
-    $("#animar-mascota").onclick = async () => {
-      ocupado(true);
-      try {
-        const v = await generar({ tipo: "animar", foto: r.url, origen: "mascota" }, MENSAJES.video, "Dándole movimiento (1–3 min)");
-        const final = await pulir(v);
-        mostrarResultado(final, `<button class="boton sec" id="ver-foto">🖼️ Ver la foto</button>`);
-        $("#ver-foto").onclick = () => mostrarResultado(r);
-      } catch (e) { mostrarError(e); }
-      ocupado(false);
-    };
+    mostrarFotoMascota(r);
   } catch (e) { mostrarError(e); }
   ocupado(false);
+  actualizarSaldo();
 });
+
+/* ---------- Al cargar: vuelta del pago y saldo ---------- */
+(async () => {
+  const q = new URLSearchParams(location.search).get("pago");
+  if (q) { const u = new URL(location.href); u.searchParams.delete("pago"); history.replaceState(null, "", u.pathname + u.search); }
+  const d = q ? restaurarEstado() : null;
+  if (q && q.startsWith("cs_")) guardarTicket(q);
+  await actualizarSaldo();
+  if (q && q.startsWith("cs_")) {
+    if (d?.extra?.flujo === "personajes") { await mostrarFotoPersonajes(d.extra.bruta, d.extra.plantilla); }
+    else if (d?.extra?.flujo === "mascota") { mostrarFotoMascota(d.extra.r); }
+    const s = estado.saldo;
+    const msg = `✅ <b>¡Pago recibido, gracias!</b> ${s && !s.sinControl ? `Tienes ${s.fotos} foto${s.fotos === 1 ? "" : "s"} y ${s.videos} vídeo${s.videos === 1 ? "" : "s"}.` : ""} ${d?.extra ? "Ya puedes darle a <b>Darle movimiento</b>." : "Ya puedes darle a crear."}`;
+    if (d?.extra) res.insertAdjacentHTML("afterbegin", `<div class="ok" style="margin-bottom:12px">${msg}</div>`);
+    else aviso(msg);
+  } else if (q === "cancelado") {
+    aviso("Has cancelado el pago. No se te ha cobrado nada y tus fotos siguen aquí.", "ok");
+  }
+})();
 </script>
 <!-- mp4-muxer 5.2.2 (MIT, Vanilagy) incluido aquí para no depender de otro archivo -->
 <script type="module">
