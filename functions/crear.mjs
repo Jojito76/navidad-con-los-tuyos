@@ -5,8 +5,6 @@ import { getStore } from "@netlify/blobs";
 const MODELO_IMAGEN = "fal-ai/nano-banana-2/edit";
 const MODELO_VIDEO = "fal-ai/kling-video/v2.6/pro/image-to-video";
 
-const LIMITE_FOTOS = parseInt(process.env.LIMITE_FOTOS_DIA || "5", 10);
-const LIMITE_VIDEOS = parseInt(process.env.LIMITE_VIDEOS_DIA || "2", 10);
 const MAX_BYTES_IMAGEN = 4 * 1024 * 1024; // 4 MB por foto (ya llegan comprimidas)
 
 const ESCENAS = {
@@ -97,22 +95,63 @@ function imagenValida(s) {
   }
 }
 
-async function comprobarLimite(ip, clase) {
-  try {
-    const store = getStore("limites-diarios");
-    const hoy = new Date().toISOString().slice(0, 10);
-    const clave = `${hoy}_${ip}`;
-    const datos = (await store.get(clave, { type: "json" })) || { fotos: 0, videos: 0 };
-    const limite = clase === "videos" ? LIMITE_VIDEOS : LIMITE_FOTOS;
-    if (datos[clase] >= limite) return false;
-    datos[clase] += 1;
-    await store.setJSON(clave, datos);
-    return true;
-  } catch (e) {
-    // Si Blobs falla no bloqueamos (el saldo prepago de fal pone el tope real)
-    console.error("Límite no comprobado:", e.message);
-    return true;
+// ---------- Créditos: gratis por día + comprados con Stripe ----------
+// (este bloque es igual en crear.mjs, estado.mjs y saldo.mjs)
+const LIMITE_FOTOS = parseInt(process.env.LIMITE_FOTOS_DIA || "1", 10);
+const LIMITE_VIDEOS = parseInt(process.env.LIMITE_VIDEOS_DIA || "0", 10);
+const PRODUCTOS = { foto: { fotos: 1, videos: 0 }, video: { fotos: 1, videos: 1 }, pack: { fotos: 3, videos: 3 } };
+const almacen = () => getStore({ name: "creditos", consistency: "strong" });
+const hoy = () => new Date().toISOString().slice(0, 10);
+const ipDe = (req, context) => context?.ip || req.headers.get("x-nf-client-connection-ip") || "desconocida";
+const esDuenoDe = (req) => !!process.env.CLAVE_DUENO && req.headers.get("x-clave") === process.env.CLAVE_DUENO;
+const leerTickets = (req) =>
+  (req.headers.get("x-tickets") || "").split(",").map((s) => s.trim())
+    .filter((t) => /^cs_(test|live)_[A-Za-z0-9]+$/.test(t)).slice(0, 10);
+
+// Devuelve los créditos de un pago (la primera vez lo comprueba con Stripe)
+async function leerTicket(store, id) {
+  const guardado = await store.get(`ticket_${id}`, { type: "json" });
+  if (guardado) return guardado;
+  if (!process.env.STRIPE_SECRET_KEY) return null;
+  const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${id}`, {
+    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` }
+  });
+  const s = await r.json().catch(() => ({}));
+  if (!r.ok || s.payment_status !== "paid") return null;
+  const p = PRODUCTOS[s.metadata?.producto];
+  if (!p) return null;
+  const nuevo = { fotos: p.fotos, videos: p.videos, producto: s.metadata.producto };
+  await store.setJSON(`ticket_${id}`, nuevo);
+  return nuevo;
+}
+
+// Gasta un crédito: primero de lo pagado, luego de lo gratis del día. null = hay que pagar
+async function cobrar(store, req, ip, clase) {
+  for (const id of leerTickets(req)) {
+    const t = await leerTicket(store, id);
+    if (t && t[clase] > 0) {
+      t[clase] -= 1;
+      await store.setJSON(`ticket_${id}`, t);
+      return { tipo: "ticket", id };
+    }
   }
+  const k = `dia_${hoy()}_${ip}`;
+  const d = (await store.get(k, { type: "json" })) || { fotos: 0, videos: 0 };
+  if (d[clase] < (clase === "videos" ? LIMITE_VIDEOS : LIMITE_FOTOS)) {
+    d[clase] += 1;
+    await store.setJSON(k, d);
+    return { tipo: "gratis", k };
+  }
+  return null;
+}
+
+async function devolver(store, cargo, clase) {
+  const k = cargo.tipo === "ticket" ? `ticket_${cargo.id}` : cargo.tipo === "gratis" ? cargo.k : null;
+  if (!k) return;
+  const d = await store.get(k, { type: "json" });
+  if (!d) return;
+  d[clase] = cargo.tipo === "ticket" ? d[clase] + 1 : Math.max(0, d[clase] - 1);
+  await store.setJSON(k, d);
 }
 
 export default async (req, context) => {
@@ -178,9 +217,24 @@ export default async (req, context) => {
     return json({ error: "Tipo no válido." }, 400);
   }
 
-  const ip = context?.ip || req.headers.get("x-nf-client-connection-ip") || "desconocida";
-  if (!(await comprobarLimite(ip, clase))) {
-    return json({ error: clase === "videos" ? "Has llegado al límite de vídeos de hoy. ¡Vuelve mañana!" : "Has llegado al límite de fotos de hoy. ¡Vuelve mañana!" }, 429);
+  const ip = ipDe(req, context);
+  let store = null, cargo = { tipo: "dueno" };
+  if (!esDuenoDe(req)) {
+    try {
+      store = almacen();
+      cargo = await cobrar(store, req, ip, clase);
+    } catch (e) {
+      // Si el almacén falla no bloqueamos a nadie (el saldo prepago de fal pone el tope real)
+      console.error("Créditos no comprobados:", e.message);
+      cargo = { tipo: "sin-control" };
+      store = null;
+    }
+    if (!cargo) {
+      return json({
+        pagar: true, clase,
+        error: clase === "videos" ? "Los vídeos son de pago (2 €)." : "Ya has usado tu foto gratis de hoy."
+      }, 402);
+    }
   }
 
   const r = await fetch(`https://queue.fal.run/${modelo}`, {
@@ -191,7 +245,10 @@ export default async (req, context) => {
   const data = await r.json().catch(() => ({}));
   if (!r.ok || !data.status_url) {
     console.error("fal error", r.status, JSON.stringify(data).slice(0, 500));
+    if (store) await devolver(store, cargo, clase).catch(() => {});
     return json({ error: "El servicio de IA no ha aceptado la petición. Prueba con otra foto." }, 502);
   }
+  // Apuntamos el trabajo para devolver el crédito si la IA falla después
+  if (store && data.request_id) await store.setJSON(`trabajo_${data.request_id}`, { cargo, clase }).catch(() => {});
   return json({ status_url: data.status_url, response_url: data.response_url });
 };
