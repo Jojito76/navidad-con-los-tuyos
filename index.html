@@ -652,6 +652,15 @@ $$(".opcion[data-panel]").forEach(b => b.addEventListener("click", () => {
   res.hidden = true; res.innerHTML = "";
 }));
 
+// Enlace directo a una sección, p. ej. https://navidad-con-los-tuyos.netlify.app/#carta
+(function () {
+  const sec = decodeURIComponent(location.hash.slice(1));
+  const b = sec && /^[a-z]+$/.test(sec) && $(`.opcion[data-panel="${sec}"]`);
+  if (!b) return;
+  b.click();
+  setTimeout(() => $("#panel-" + sec)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+})();
+
 /* ---------- Escenas ---------- */
 $$("#escenas .chip").forEach(ch => ch.addEventListener("click", () => {
   $$("#escenas .chip").forEach(o => o.setAttribute("aria-pressed", o === ch));
