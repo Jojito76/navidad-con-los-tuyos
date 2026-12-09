@@ -1379,11 +1379,8 @@ $("#ca-dictar").addEventListener("click", () => {
   try { rec.start(); } catch { escuchando = false; botonDictado(); }
 });
 
-// Dibuja la carta en papel antiguo (A4)
-async function dibujarCarta() {
-  try { await Promise.all([document.fonts.load('400 40px "Kalam"'), document.fonts.load('700 40px "Kalam"')]); } catch {}
-  const W = 1240, H = 1754, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const x = cv.getContext("2d");
+// Dibuja la carta en papel antiguo (A4). Si el texto no cabe en una hoja, sigue en hojas nuevas.
+function papelCarta(x, W, H) {
   const fondo = x.createRadialGradient(W / 2, H / 2, H * 0.15, W / 2, H / 2, H * 0.8);
   fondo.addColorStop(0, "#faf1dc"); fondo.addColorStop(1, "#e6cfa0");
   x.fillStyle = fondo; x.fillRect(0, 0, W, H);
@@ -1393,47 +1390,81 @@ async function dibujarCarta() {
   x.lineWidth = 1.5; x.strokeRect(80, 80, W - 160, H - 160);
   x.fillStyle = "#b8934a"; x.font = "34px serif"; x.textAlign = "center"; x.textBaseline = "middle";
   [[80, 80], [W - 80, 80], [80, H - 80], [W - 80, H - 80]].forEach(([a, b]) => x.fillText("✦", a, b));
-  x.font = "86px serif"; x.fillText("👑", W / 2, 175);
-  const tinta = "#2f2416", margen = 150, ancho = W - margen * 2;
-  x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillStyle = tinta;
-  x.font = '700 66px "Kalam", cursive';
-  x.fillText(carta.para === "tres" ? "Queridos Reyes Magos:" : `Querido Rey ${carta.para}:`, margen, 300);
-
-  const texto = ordenarTexto($("#ca-texto").value.trim());
-  const yIni = 390, yFin = H - 380;
-  let tam = 50, lineas = [];
-  for (; tam >= 30; tam -= 2) {
-    x.font = `400 ${tam}px "Kalam", cursive`;
-    lineas = [];
-    for (const parrafo of texto.split(/\n+/)) {
-      let linea = "";
-      for (const palabra of parrafo.split(/\s+/).filter(Boolean)) {
-        const prueba = linea ? linea + " " + palabra : palabra;
-        if (x.measureText(prueba).width > ancho && linea) { lineas.push(linea); linea = palabra; } else linea = prueba;
-      }
-      lineas.push(linea); lineas.push("");
+  x.textBaseline = "alphabetic";
+}
+function partirLineas(x, texto, ancho) {
+  const lineas = [];
+  for (const parrafo of texto.split(/\n+/)) {
+    let linea = "";
+    for (const palabra of parrafo.split(/\s+/).filter(Boolean)) {
+      const prueba = linea ? linea + " " + palabra : palabra;
+      if (x.measureText(prueba).width > ancho && linea) { lineas.push(linea); linea = palabra; } else linea = prueba;
     }
-    lineas.pop();
-    if (lineas.length * tam * 1.6 <= yFin - yIni) break;
+    lineas.push(linea); lineas.push("");
   }
-  const lh = tam * 1.6;
-  x.strokeStyle = "rgba(120,90,40,.18)"; x.lineWidth = 2;
-  for (let y = yIni + 14; y < yFin; y += lh) { x.beginPath(); x.moveTo(margen, y); x.lineTo(W - margen, y); x.stroke(); }
-  x.fillStyle = tinta;
-  lineas.forEach((l, i) => x.fillText(l, margen, yIni + i * lh));
+  lineas.pop();
+  return lineas;
+}
+async function dibujarCarta() {
+  try { await Promise.all([document.fonts.load('400 40px "Kalam"'), document.fonts.load('700 40px "Kalam"')]); } catch {}
+  const W = 1240, H = 1754, tinta = "#2f2416", margen = 150, ancho = W - margen * 2;
+  const Y1 = 390, YN = 200, FIN_FIRMA = H - 380, FIN_HOJA = H - 190;
+  const texto = ordenarTexto($("#ca-texto").value.trim());
+  const medir = document.createElement("canvas").getContext("2d");
 
-  const nombre = $("#ca-nombre").value.trim(), edad = $("#ca-edad").value.trim();
-  const hoy = new Date();
-  x.font = '400 44px "Kalam", cursive'; x.textAlign = "right";
-  x.fillText("Con mucho cariño,", W - margen, H - 300);
-  x.font = '700 62px "Kalam", cursive';
-  x.fillText(nombre, W - margen, H - 225);
-  if (edad) { x.font = '400 38px "Kalam", cursive'; x.fillText(`(${edad} años)`, W - margen, H - 172); }
-  x.textAlign = "left"; x.font = '400 38px "Kalam", cursive';
-  x.fillText(`${hoy.getDate()} de ${MESES[hoy.getMonth()]} de ${hoy.getFullYear()}`, margen, H - 225);
-  x.textAlign = "center"; x.fillStyle = "rgba(120,90,40,.55)"; x.font = '500 22px "DM Sans", sans-serif';
-  x.fillText("navidad-con-los-tuyos.netlify.app", W / 2, H - 105);
-  carta.jpg = cv.toDataURL("image/jpeg", 0.9);
+  // 1) ¿Cabe en una hoja? Probamos letras de 50 a 34 px
+  let tam = 50, lineas = [];
+  for (; tam >= 34; tam -= 2) {
+    medir.font = `400 ${tam}px "Kalam", cursive`;
+    lineas = partirLineas(medir, texto, ancho);
+    if (lineas.length * tam * 1.6 <= FIN_FIRMA - Y1) break;
+  }
+  // 2) Si no cabe, letra cómoda y repartimos en varias hojas (la última lleva la firma)
+  if (tam < 34) { tam = 42; medir.font = `400 ${tam}px "Kalam", cursive`; lineas = partirLineas(medir, texto, ancho); }
+  const lh = tam * 1.6, hojas = [];
+  let resto = lineas.slice();
+  while (true) {
+    const ini = hojas.length ? YN : Y1;
+    const capUltima = Math.max(1, Math.floor((FIN_FIRMA - ini) / lh));
+    const capLlena = Math.max(1, Math.floor((FIN_HOJA - ini) / lh));
+    if (resto.length <= capUltima) { hojas.push({ ini, lineas: resto, ultima: true }); break; }
+    const n = Math.min(capLlena, resto.length - 1);
+    hojas.push({ ini, lineas: resto.slice(0, n), ultima: false });
+    resto = resto.slice(n);
+  }
+
+  const nombre = $("#ca-nombre").value.trim(), edad = $("#ca-edad").value.trim(), hoy = new Date();
+  const paginas = hojas.map((hoja, i) => {
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const x = cv.getContext("2d");
+    papelCarta(x, W, H);
+    if (i === 0) {
+      x.fillStyle = "#b8934a"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "86px serif"; x.fillText("👑", W / 2, 175);
+      x.textBaseline = "alphabetic"; x.textAlign = "left"; x.fillStyle = tinta; x.font = '700 66px "Kalam", cursive';
+      x.fillText(carta.para === "tres" ? "Queridos Reyes Magos:" : `Querido Rey ${carta.para}:`, margen, 300);
+    }
+    const fin = hoja.ultima ? FIN_FIRMA : FIN_HOJA;
+    x.strokeStyle = "rgba(120,90,40,.18)"; x.lineWidth = 2;
+    for (let y = hoja.ini + 14; y < fin; y += lh) { x.beginPath(); x.moveTo(margen, y); x.lineTo(W - margen, y); x.stroke(); }
+    x.fillStyle = tinta; x.textAlign = "left"; x.font = `400 ${tam}px "Kalam", cursive`;
+    hoja.lineas.forEach((l, k) => x.fillText(l, margen, hoja.ini + k * lh));
+    if (hoja.ultima) {
+      x.font = '400 44px "Kalam", cursive'; x.textAlign = "right";
+      x.fillText("Con mucho cariño,", W - margen, H - 300);
+      x.font = '700 62px "Kalam", cursive'; x.fillText(nombre, W - margen, H - 225);
+      if (edad) { x.font = '400 38px "Kalam", cursive'; x.fillText(`(${edad} años)`, W - margen, H - 172); }
+      x.textAlign = "left"; x.font = '400 38px "Kalam", cursive';
+      x.fillText(`${hoy.getDate()} de ${MESES[hoy.getMonth()]} de ${hoy.getFullYear()}`, margen, H - 225);
+    } else {
+      x.textAlign = "right"; x.font = '400 34px "Kalam", cursive'; x.fillStyle = "rgba(47,36,22,.7)";
+      x.fillText("(sigue…)", W - margen, H - 150);
+    }
+    x.textAlign = "center"; x.fillStyle = "rgba(120,90,40,.55)"; x.font = '500 22px "DM Sans", sans-serif';
+    x.fillText(hojas.length > 1 ? `navidad-con-los-tuyos.netlify.app · ${i + 1}/${hojas.length}` : "navidad-con-los-tuyos.netlify.app", W / 2, H - 105);
+    return cv.toDataURL("image/jpeg", 0.9);
+  });
+  carta.paginas = paginas;
+  carta.jpg = paginas[0];
   return carta.jpg;
 }
 
@@ -1442,7 +1473,14 @@ $("#ca-ver").addEventListener("click", async () => {
   const b = $("#ca-ver"); b.disabled = true; b.textContent = "Escribiendo con buena letra…";
   try {
     const img = await dibujarCarta();
-    $("#ca-img").src = img; $("#ca-borrador").hidden = false;
+    $("#ca-img").src = img;
+    $$("#ca-borrador .carta-extra").forEach(el => el.remove());
+    let ultima = $("#ca-img");
+    carta.paginas.slice(1).forEach((src, i) => {
+      const im = document.createElement("img"); im.className = "carta-img carta-extra"; im.src = src;
+      im.alt = `Carta a los Reyes Magos, hoja ${i + 2}`; ultima.after(im); ultima = im;
+    });
+    $("#ca-borrador").hidden = false;
     setTimeout(() => $("#ca-borrador").scrollIntoView({ behavior: "smooth", block: "start" }), 100);
   } catch (e) { alert("No se ha podido preparar la carta. Inténtalo de nuevo."); }
   b.textContent = "✉️ Ver nuestra carta"; comprobarCarta();
@@ -1468,7 +1506,7 @@ async function guardarCartaPDF() {
   try {
     const PDF = await cargarJsPDF();
     const doc = new PDF({ unit: "mm", format: "a4" });
-    doc.addImage(carta.jpg, "JPEG", 0, 0, 210, 297);
+    (carta.paginas || [carta.jpg]).forEach((pag, i) => { if (i) doc.addPage(); doc.addImage(pag, "JPEG", 0, 0, 210, 297); });
     archivo = new File([doc.output("blob")], nombreCarta("pdf"), { type: "application/pdf" });
   } catch {
     // Sin PDF: guardamos la imagen
