@@ -74,6 +74,14 @@ const PERSONAJES = {
     quien: "Santa Claus (Papá Noel), a jolly man with a big white beard, red suit with white fur trim, black belt and boots",
     donde: "in a cozy living room next to a beautifully decorated Christmas tree and a crackling fireplace"
   },
+  santa_trineo: {
+    quien: "Santa Claus, a jolly man with a big white beard, red suit with white fur trim, black belt and boots, next to his red wooden sleigh full of wrapped presents and his reindeer with harnesses and bells",
+    donde: "outdoors on a snowy Christmas Eve night under a starry sky, with soft warm lantern light"
+  },
+  santa_taller: {
+    quien: "Santa Claus, a jolly man with a big white beard, red suit with white fur trim, black belt and boots, together with a couple of cheerful Christmas elves in green and red outfits",
+    donde: "inside Santa's cozy North Pole toy workshop, with wooden workbenches, shelves of handmade toys, wrapped presents and warm Christmas lights"
+  },
   cartero: {
     quien: "the Royal Page (Cartero Real) of the Spanish Christmas tradition, a friendly young royal messenger in an elegant medieval-style velvet costume with a feathered hat",
     donde: "next to an ornate golden royal mailbox for children's letters, in a festive Spanish town square at night with Christmas lights"

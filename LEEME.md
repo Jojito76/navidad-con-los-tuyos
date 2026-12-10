@@ -42,3 +42,10 @@ Arriba del todo de `crear.mjs` están `MODELO_IMAGEN` y `MODELO_VIDEO`. Si cambi
 ## Próximos pasos previstos
 
 Las opciones "Tú de joven" y "Con quien echas de menos" aparecen en el menú como *Próximamente*.
+
+## Versión en inglés (EE. UU.) — `/en/`
+- `en/index.html` se **genera** a partir de `index.html` con `python3 scripts/generar-en.py`.
+  No lo edites a mano: cambia la versión española y vuelve a ejecutar el script.
+- Incluye solo: foto con Santa (3 escenas), carta a Santa (gratis), foto con mascota y foto antigua animada.
+- Precios en dólares ($1.99 / $2.99 / $6.99), definidos en `netlify/functions/pagar.mjs` (`PRODUCTOS_USD`).
+  Usan los mismos créditos que la versión española.
