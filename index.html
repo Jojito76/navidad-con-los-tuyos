@@ -617,7 +617,7 @@
 
 <script>
 /* ========== RELLENA AQUÍ TUS DATOS (obligatorio si cobras, por la LSSI) ========== */
-const TITULAR = { nombre: "[TU NOMBRE Y APELLIDOS]", nif: "[TU NIF]", email: "[TU EMAIL DE CONTACTO]" };
+const TITULAR = { nombre: "Juan José Sánchez León", nif: "53105710K", domicilio: "C/ Oceanía 4, 28922 Alcorcón (Madrid)", email: "navidadconlostuyos@gmail.com" };
 /* ================================================================================ */
 
 /* ---------- Nieve ---------- */
@@ -1206,7 +1206,7 @@ $("#abrir-legal").addEventListener("click", e => {
   e.preventDefault();
   $("#legal-texto").innerHTML = `
     <h4>Titular</h4>
-    <p>${TITULAR.nombre} · NIF ${TITULAR.nif} · ${TITULAR.email}</p>
+    <p>${TITULAR.nombre} · NIF ${TITULAR.nif}<br>${TITULAR.domicilio}<br><a href="mailto:${TITULAR.email}">${TITULAR.email}</a></p>
     <h4>Qué ofrecemos y precios</h4>
     <ul><li>1 foto gratis al día por persona.</li><li>1 foto: 1 € · 1 vídeo (con su foto incluida): 2 € · Pack de 3 vídeos: 5 €. IVA incluido si procede.</li>
     <li>Los créditos se guardan en este navegador y no caducan mientras la web esté activa.</li></ul>
