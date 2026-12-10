@@ -1327,7 +1327,7 @@ $$("#ca-para .chip").forEach(ch => ch.addEventListener("click", () => {
   $$("#ca-para .chip").forEach(o => o.setAttribute("aria-pressed", o === ch));
   carta.para = ch.dataset.v; $("#ca-borrador").hidden = true;
 }));
-function comprobarCarta() { $("#ca-ver").disabled = !($("#ca-texto").value.trim().length > 3 && $("#ca-nombre").value.trim()); }
+function comprobarCarta() { $("#ca-ver").disabled = !($("#ca-texto").value.trim().length > 3); }
 ["#ca-texto", "#ca-nombre", "#ca-edad"].forEach(s => $(s).addEventListener("input", () => { comprobarCarta(); $("#ca-borrador").hidden = true; }));
 
 // Dictado por voz (gratis, lo hace el propio navegador)
